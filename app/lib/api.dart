@@ -63,7 +63,9 @@ class GymApi {
       return Uint8List.fromList(await res.fold<List<int>>([], (a,b)=>a..addAll(b)));
     } catch (_) {return null;} finally {c.close(force:true);}
   }
-  Future<void> upload(int id,String path) async {
+  Future<void> upload(int id,String path) async => uploadPath('/produits/$id/photo',path);
+  Future<void> uploadLogo(String path) async => uploadPath('/parametres/logo',path);
+  Future<void> uploadPath(String endpoint,String path) async {
     final bytes=await File(path).readAsBytes();
     if(bytes.length>5*1024*1024) throw const ApiException('Photo limitée à 5 Mo.');
     final ext=path.toLowerCase().split('.').last;
@@ -71,7 +73,7 @@ class GymApi {
     final boundary='Anis${uniqueId()}';
     final c=HttpClient()..connectionTimeout=const Duration(seconds:8);
     try {
-      final r=await c.postUrl(uri('/produits/$id/photo'));
+      final r=await c.postUrl(uri(endpoint));
       r.headers.set(HttpHeaders.contentTypeHeader,'multipart/form-data; boundary=$boundary');
       r.add(utf8.encode('--$boundary\r\nContent-Disposition: form-data; name="file"; filename="photo.$ext"\r\nContent-Type: $type\r\n\r\n'));
       r.add(bytes);r.add(utf8.encode('\r\n--$boundary--\r\n'));

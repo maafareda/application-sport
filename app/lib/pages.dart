@@ -16,7 +16,7 @@ extension _WorkspacePages on _WorkspaceState {
     0=>'/accueil?$range',1=>'/produits',2=>'/stock',3=>'/produits',4=>'/clients',5=>'/ventes',6=>'/rapports?$range',_=>''
   };
   Future<void> edit(String title,String path,List<FieldSpec> fields,{Map<String,dynamic> initial=const {},String method='POST',bool photo=false}) async {
-    final ok=await showDialog<bool>(context:uiContext,builder:(_)=>Editor(title:title,fields:fields,api:api,path:path,initial:initial,method:method,photo:photo,translate:tr));
+    final ok=await showDialog<bool>(context:uiContext,builder:(_)=>Editor(title:title,fields:fields,api:api,path:path,initial:initial,method:method,photo:photo,translate:tr,onThemeChanged:(value) async {update(()=>light=value=='CLAIR');await savePreferences();}));
     if(ok==true && mounted){reload();message(tr('Enregistré'));}
   }
   Future<void> confirmAction(String title,Future<void> Function() action) async {
@@ -185,7 +185,7 @@ extension _WorkspacePages on _WorkspaceState {
     for(final c in filtered(list)) Card(child:ListTile(leading:const Icon(Icons.person_outline),title:Text(c['nom'].toString()),
       subtitle:Text('${tr('Reste dû')} · ${dh(c['reste_du'])}'),trailing:Wrap(children:[
         TextButton(onPressed:()=>edit('Modifier le client','/clients/${c['id']}',const [FieldSpec('nom','Nom'),FieldSpec('telephone','Téléphone',optional:true),FieldSpec('note','Note',optional:true)],initial:c,method:'PUT'),child:Text(tr('Modifier'))),
-        TextButton(onPressed:()=>collect(c),child:Text(tr('Encaisser')))])))]);
+        TextButton(onPressed:()=>collect(c),child:Text(tr('Encaisser'))),IconButton(tooltip:tr('Copier le rappel'),onPressed:() async {await Clipboard.setData(ClipboardData(text:'Bonjour , il reste  DH à régler. Merci.'));message(tr('Rappel copié'));},icon:const Icon(Icons.content_copy_outlined))])))]);
   Widget salesList(List<Map<String,dynamic>> list)=>Column(children:[if(section==5)searchBar(),if(filtered(list).isEmpty)empty(),
     for(final s in filtered(list)) Card(child:ListTile(leading:const Icon(Icons.receipt_long_outlined),title:Text('#${s['id']} · ${s['client']??tr('Vente comptoir')}'),
       subtitle:Text('${displayDate(s['date_vente'])} · ${s['statut']}'),trailing:Text(dh(s['total'])),onTap:()=>saleDetail(s)))]);

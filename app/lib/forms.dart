@@ -12,13 +12,14 @@ class FieldSpec {
 }
 class Editor extends StatefulWidget {
   const Editor({super.key,required this.title,required this.fields,required this.api,required this.path,
-    this.initial=const {},this.method='POST',this.photo=false,this.translate});
+    this.initial=const {},this.method='POST',this.photo=false,this.translate,this.onThemeChanged});
   final String title,path,method;
   final List<FieldSpec> fields;
   final Map<String,dynamic> initial;
   final GymApi api;
   final bool photo;
   final String Function(String)? translate;
+  final Future<void> Function(String value)? onThemeChanged;
   @override State<Editor> createState()=>_EditorState();
 }
 class _EditorState extends State<Editor> {
@@ -30,7 +31,7 @@ class _EditorState extends State<Editor> {
     super.initState();
     for(final f in widget.fields){
       final v=widget.initial[f.key];
-      values[f.key]=v==null?'':f.type=='money'?moneyInput(v):v.toString();
+      values[f.key]=v==null?'':f.type=='money'?moneyInput(v):f.type=='csv'&&v is List?v.join(', '):v.toString();
     }
   }
   Future<void> save() async {
@@ -40,13 +41,15 @@ class _EditorState extends State<Editor> {
       for(final f in widget.fields){
         final v=values[f.key]?.trim()??'';
         if(v.isEmpty){if(!f.optional) throw ApiException('${tr(f.label)} · obligatoire');continue;}
-        body[f.key]=switch(f.type){'money'=>cents(v),'int'=>int.parse(v),'select'=>int.tryParse(v)??v,_=>v};
+        body[f.key]=switch(f.type){'money'=>cents(v),'int'=>int.parse(v),'select'=>int.tryParse(v)??v,'csv'=>v.split(',').map((e)=>e.trim()).where((e)=>e.isNotEmpty).toList(),_=>v};
       }
     } catch(e){setState(()=>error=e.toString());return;}
     setState((){busy=true;error=null;});
     try {
       final result=await widget.api.call(widget.path,method:widget.method,body:body);
+      if(widget.path=='/parametres' && body['theme']!=null && widget.onThemeChanged!=null){await widget.onThemeChanged!(body['theme'].toString());}
       if(photo!=null && result is Map && result['id']!=null) await widget.api.upload((result['id'] as num).toInt(),photo!);
+      if(photo!=null && widget.path=='/parametres') await widget.api.uploadLogo(photo!);
       if(mounted) Navigator.pop(context,true);
     } catch(e){if(mounted)setState((){error=e.toString();busy=false;});}
   }
