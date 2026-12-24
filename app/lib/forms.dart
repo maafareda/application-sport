@@ -48,7 +48,9 @@ class _EditorState extends State<Editor> {
     try {
       final result=await widget.api.call(widget.path,method:widget.method,body:body);
       if(widget.path=='/parametres' && body['theme']!=null && widget.onThemeChanged!=null){await widget.onThemeChanged!(body['theme'].toString());}
-      if(photo!=null && result is Map && result['id']!=null) await widget.api.upload((result['id'] as num).toInt(),photo!);
+      if(photo!=null && (widget.path=='/produits' || widget.path.startsWith('/produits/')) && result is Map && result['id']!=null) {
+        await widget.api.upload((result['id'] as num).toInt(),photo!);
+      }
       if(photo!=null && widget.path=='/parametres') await widget.api.uploadLogo(photo!);
       if(mounted) Navigator.pop(context,true);
     } catch(e){if(mounted)setState((){error=e.toString();busy=false;});}
@@ -57,7 +59,7 @@ class _EditorState extends State<Editor> {
     title:Text(tr(widget.title)),
     content:SizedBox(width:440,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
       for(final f in widget.fields) Padding(padding:const EdgeInsets.only(bottom:12),child:
-        f.type=='select' ? DropdownButtonFormField<String>(
+        f.type=='hidden' ? const SizedBox.shrink() : f.type=='select' ? DropdownButtonFormField<String>(
           initialValue:values[f.key]!.isEmpty?null:values[f.key],
           decoration:InputDecoration(labelText:tr(f.label)),
           items:[if(f.optional) const DropdownMenuItem<String>(value:'',child:Text('—')),
@@ -90,6 +92,7 @@ class SaleEditor extends StatefulWidget {
 class _SaleEditorState extends State<SaleEditor> {
   final requestId=uniqueId(),paymentId=uniqueId();
   final lines=<Map<String,String>>[];
+  final photos=<int,Future<Uint8List?>>{};
   final remise=TextEditingController(text:'0'),avance=TextEditingController(text:'0');
   final amountFocus=FocusNode();
   String client='',mode='ESPECES';
@@ -117,6 +120,19 @@ class _SaleEditorState extends State<SaleEditor> {
       }catch(_){if(mounted && rev==revision)setState(()=>preview=null);}
     });
   }
+  void addProduct(Map<String,dynamic> product) {
+    final id=product['id'].toString();
+    final existing=lines.indexWhere((line)=>line['produit_id']==id);
+    setState(() {
+      if(existing>=0) {
+        final quantity=int.tryParse(lines[existing]['quantite']??'1')??1;
+        lines[existing]['quantite']='${quantity+1}';
+      } else {
+        lines.add({'produit_id':id,'quantite':'1','prix_vendu_unitaire':moneyInput(product['prix_vente_conseille'])});
+      }
+    });
+    changed();
+  }
   Future<void> save() async {
     if(busy)return;
     try{
@@ -132,6 +148,19 @@ class _SaleEditorState extends State<SaleEditor> {
       DropdownButtonFormField<String>(initialValue:client,decoration:InputDecoration(labelText:widget.tr('Client')),
         items:[DropdownMenuItem(value:'',child:Text(widget.tr('Vente comptoir'))),for(final c in widget.clients) DropdownMenuItem(value:c['id'].toString(),child:Text(c['nom'].toString()))],
         onChanged:(v)=>setState(()=>client=v??'')),
+      const SizedBox(height:12),
+      Align(alignment:AlignmentDirectional.centerStart,child:Text(widget.tr('Produits'),style:Theme.of(context).textTheme.titleMedium)),
+      const SizedBox(height:8),
+      SizedBox(height:158,child:ListView(scrollDirection:Axis.horizontal,children:[
+        for(final product in widget.products) Padding(padding:const EdgeInsetsDirectional.only(end:8),child:SizedBox(width:142,child:InkWell(
+          borderRadius:BorderRadius.circular(12),onTap:()=>addProduct(product),child:Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Expanded(child:Center(child:FutureBuilder<Uint8List?>(
+              future:photos.putIfAbsent((product['id'] as num).toInt(),()=>widget.api.image((product['id'] as num).toInt())),
+              builder:(_,snapshot)=>snapshot.data==null?Icon(Icons.inventory_2_outlined,size:38,color:Theme.of(context).colorScheme.primary):Image.memory(snapshot.data!,fit:BoxFit.contain)))),
+            Text(product['nom'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),
+            Text(dh(product['prix_vente_conseille']),style:Theme.of(context).textTheme.labelLarge)
+          ]))))))
+      ])),
       const SizedBox(height:12),
       for(var i=0;i<lines.length;i++) Padding(key:ValueKey(i),padding:const EdgeInsets.only(bottom:12),child:Column(children:[
         DropdownButtonFormField<String>(initialValue:lines[i]['produit_id']!.isEmpty?null:lines[i]['produit_id'],

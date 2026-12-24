@@ -61,7 +61,7 @@ extension _WorkspacePages on _WorkspaceState {
     await edit('Encaisser','/clients/${client['id']}/paiements',[
       const FieldSpec('montant','Montant (DH)',type:'money'),
       const FieldSpec('mode','Mode',type:'select',options:{'ESPECES':'Espèces','VIREMENT':'Virement'}),
-      const FieldSpec('identifiant_unique','Référence')
+      const FieldSpec('identifiant_unique','Référence',type:'hidden')
     ],initial:{'identifiant_unique':id});
   }
   Future<void> sale() async {
@@ -87,7 +87,7 @@ extension _WorkspacePages on _WorkspaceState {
   Future<void> cancelSale(Map<String,dynamic> sale) async {
     await edit('Annuler la vente','/ventes/${sale['id']}/annulation',[
       const FieldSpec('motif','Motif'),const FieldSpec('mode','Mode',type:'select',options:{'ESPECES':'Espèces','VIREMENT':'Virement'}),
-      const FieldSpec('identifiant_unique','Référence')
+      const FieldSpec('identifiant_unique','Référence',type:'hidden')
     ],initial:{'identifiant_unique':uniqueId()});
   }
   Widget pageContent(BuildContext context) {
@@ -157,7 +157,7 @@ extension _WorkspacePages on _WorkspaceState {
         Text('${tr('Valeur du stock')} · ${dh(data['valeur_stock'])}')]
     ]);
   }
-  Widget searchBar()=>Padding(padding:const EdgeInsets.only(bottom:16),child:TextField(decoration:InputDecoration(
+  Widget searchBar()=>Padding(padding:const EdgeInsets.only(bottom:16),child:TextField(focusNode:searchFocus,decoration:InputDecoration(
     prefixIcon:const Icon(Icons.search),hintText:tr('Rechercher')),onChanged:(v)=>update(()=>search=v.toLowerCase())));
   List<Map<String,dynamic>> filtered(List<Map<String,dynamic>> list)=>list.where((r)=>r.values.join(' ').toLowerCase().contains(search)).toList();
   Widget empty()=>Card(child:ListTile(leading:const Icon(Icons.inbox_outlined),title:Text(tr('Aucun résultat'))));
@@ -185,7 +185,10 @@ extension _WorkspacePages on _WorkspaceState {
     for(final c in filtered(list)) Card(child:ListTile(leading:const Icon(Icons.person_outline),title:Text(c['nom'].toString()),
       subtitle:Text('${tr('Reste dû')} · ${dh(c['reste_du'])}'),trailing:Wrap(children:[
         TextButton(onPressed:()=>edit('Modifier le client','/clients/${c['id']}',const [FieldSpec('nom','Nom'),FieldSpec('telephone','Téléphone',optional:true),FieldSpec('note','Note',optional:true)],initial:c,method:'PUT'),child:Text(tr('Modifier'))),
-        TextButton(onPressed:()=>collect(c),child:Text(tr('Encaisser'))),IconButton(tooltip:tr('Copier le rappel'),onPressed:() async {await Clipboard.setData(ClipboardData(text:'Bonjour , il reste  DH à régler. Merci.'));message(tr('Rappel copié'));},icon:const Icon(Icons.content_copy_outlined))])))]);
+        TextButton(onPressed:()=>collect(c),child:Text(tr('Encaisser'))),IconButton(tooltip:tr('Copier le rappel'),onPressed:() async {
+          await Clipboard.setData(ClipboardData(text:'Bonjour ${c['nom']}, il reste ${dh(c['reste_du'])} à régler. Merci.'));
+          message(tr('Rappel copié'));
+        },icon:const Icon(Icons.content_copy_outlined))])))]);
   Widget salesList(List<Map<String,dynamic>> list)=>Column(children:[if(section==5)searchBar(),if(filtered(list).isEmpty)empty(),
     for(final s in filtered(list)) Card(child:ListTile(leading:const Icon(Icons.receipt_long_outlined),title:Text('#${s['id']} · ${s['client']??tr('Vente comptoir')}'),
       subtitle:Text('${displayDate(s['date_vente'])} · ${s['statut']}'),trailing:Text(dh(s['total'])),onTap:()=>saleDetail(s)))]);
@@ -202,8 +205,9 @@ extension _WorkspacePages on _WorkspaceState {
         trailing:TextButton(onPressed:()=>edit('Modifier les paramètres','/parametres',const [
           FieldSpec('nom_salle','Nom de la salle'),FieldSpec('seuil_stock_bas','Seuil de stock bas',type:'int'),
           FieldSpec('jours_alerte_rouge','Alerte rouge (jours)',type:'int'),FieldSpec('jours_alerte_orange','Alerte orange (jours)',type:'int'),
-          FieldSpec('theme','Thème',type:'select',options:{'SOMBRE':'Sombre','CLAIR':'Clair'})
-        ],initial:settings,method:'PUT'),child:Text(tr('Modifier')))));
+          FieldSpec('theme','Thème',type:'select',options:{'SOMBRE':'Sombre','CLAIR':'Clair'}),
+          FieldSpec('categories','Catégories (séparées par des virgules)',type:'csv')
+        ],initial:settings,method:'PUT',photo:true),child:Text(tr('Modifier')))));
     }),
     ListTile(title:Text(tr('Adresse du serveur')),subtitle:Text(server.isEmpty?'—':server),trailing:IconButton(icon:const Icon(Icons.edit_outlined),onPressed:() async {
       final input=TextEditingController(text:server);

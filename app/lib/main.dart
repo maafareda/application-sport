@@ -43,6 +43,7 @@ class _WorkspaceState extends State<Workspace> {
   String search = '';
   bool ready = false;
   final Map<String, Future<dynamic>> requests = {};
+  final searchFocus = FocusNode();
 
   @override
   void initState() {
@@ -73,6 +74,12 @@ class _WorkspaceState extends State<Workspace> {
     } on FileSystemException {
       if (mounted) message(tr('Préférences non enregistrées'));
     }
+  }
+
+  @override
+  void dispose() {
+    searchFocus.dispose();
+    super.dispose();
   }
 
   void update(VoidCallback action) => setState(action);
@@ -106,8 +113,14 @@ class _WorkspaceState extends State<Workspace> {
       home: !ready ? const Scaffold(body: Center(child: CircularProgressIndicator())) : Builder(builder: (context) {
         uiContext=context;
         return Shortcuts(
-          shortcuts: const {SingleActivator(LogicalKeyboardKey.f2): OpenSaleIntent()},
-          child: Actions(actions: {OpenSaleIntent: CallbackAction<OpenSaleIntent>(onInvoke: (_) {navigate(3); return null;})},
+          shortcuts: const {
+            SingleActivator(LogicalKeyboardKey.f2): OpenSaleIntent(),
+            SingleActivator(LogicalKeyboardKey.keyF, control: true): SearchIntent(),
+          },
+          child: Actions(actions: {
+            OpenSaleIntent: CallbackAction<OpenSaleIntent>(onInvoke: (_) {navigate(3); return null;}),
+            SearchIntent: CallbackAction<SearchIntent>(onInvoke: (_) {searchFocus.requestFocus(); return null;}),
+          },
             child: Focus(autofocus: true, child: Scaffold(body: LayoutBuilder(builder: (context, constraints) {
               final compact = constraints.maxWidth < 900;
               return Row(children: [
@@ -150,6 +163,7 @@ class _WorkspaceState extends State<Workspace> {
 }
 
 class OpenSaleIntent extends Intent { const OpenSaleIntent(); }
+class SearchIntent extends Intent { const SearchIntent(); }
 
 const arabicText = <String,String>{
   'Accueil':'الرئيسية','Produits':'المنتجات','Stock':'المخزون','Vendre':'البيع','Clients et crédits':'الزبناء والديون',

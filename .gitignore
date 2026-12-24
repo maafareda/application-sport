@@ -31,3 +31,5 @@ build/
 .env
 .env.*
 !.env.example
+
+/server/images/
