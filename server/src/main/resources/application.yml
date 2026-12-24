@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: gym-supply-server
+  datasource:
+    url: ${APP_DATABASE_URL}
+    username: ${APP_DATABASE_USER}
+    password: ${APP_DATABASE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    locations: classpath:db/migration
