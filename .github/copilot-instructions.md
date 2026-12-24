@@ -8,7 +8,7 @@ Il n'y a pas d'application Android ni d'APK : seul le PC Windows est visé.
 - Serveur : API REST Spring Boot, Java 25, Maven, HTTPS. Dossier server/.
 - Base : une seule PostgreSQL en ligne, migrations Flyway. Aucune base locale sur les PC.
 - Tests : JUnit 5 et Testcontainers (serveur), flutter test (client).
-- Livraison : dossier « livraison/application finalisée en version Reda » (installateur Windows).
+- Livraison : dossier `livraison/application Reda` avec l’installateur Windows.
 
 ## Règles permanentes
 - Les règles métier et les calculs sont faits uniquement par le serveur.

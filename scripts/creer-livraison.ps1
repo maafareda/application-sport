@@ -4,7 +4,7 @@ $root=Split-Path -Parent $PSScriptRoot
 $app=Join-Path $root 'app'
 $installer=Join-Path $root 'installer'
 $redist=Join-Path $installer 'vc_redist.x64.exe'
-$out=Join-Path $root 'livraison\application finalisée en version Reda'
+$out=Join-Path $root 'livraison\application Reda'
 $flutter=Join-Path $env:USERPROFILE 'develop\flutter\bin\flutter.bat'
 if(-not(Test-Path $flutter)){throw 'Flutter SDK introuvable dans le profil utilisateur.'}
 if(-not(Test-Path $redist)){throw 'Copiez vc_redist.x64.exe dans installer avant la livraison.'}

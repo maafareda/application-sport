@@ -4,7 +4,7 @@
 #define AppOutput "..\app\build\windows\x64\runner\Release"
 #endif
 #ifndef Delivery
-#define Delivery "..\livraison\application finalisée en version Reda"
+#define Delivery "..\livraison\application Reda"
 #endif
 [Setup]
 AppId={{8A94B4FC-3BB8-49A1-839A-5E8F88012B41}
