@@ -4,18 +4,18 @@
 #define AppOutput "..\app\build\windows\x64\runner\Release"
 #endif
 #ifndef Delivery
-#define Delivery "..\livraison\application Reda"
+#define Delivery "..\Reda"
 #endif
 [Setup]
 AppId={{8A94B4FC-3BB8-49A1-839A-5E8F88012B41}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-DefaultDirName={autopf}\Anis Gym Supply
+DefaultDirName={localappdata}\Programs\Anis Gym Supply
 DefaultGroupName=Anis Gym Supply
 OutputDir={#Delivery}
-OutputBaseFilename=AnisGymSupply-Setup
+OutputBaseFilename=setup
 ArchitecturesInstallIn64BitMode=x64
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 UninstallDisplayIcon={app}\anis_gym_supply.exe
 Compression=lzma2
 SolidCompression=yes
@@ -27,7 +27,7 @@ Source: "vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 Name: "{autoprograms}\Anis Gym Supply"; Filename: "{app}\anis_gym_supply.exe"
 Name: "{autodesktop}\Anis Gym Supply"; Filename: "{app}\anis_gym_supply.exe"; Tasks: desktopicon
 [Tasks]
-Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"; Flags: unchecked
+Name: "desktopicon"; Description: "Créer un raccourci sur le Bureau"
 [Code]
 function IsVisualCppRuntimeInstalled: Boolean;
 var Installed: Cardinal;
@@ -36,4 +36,4 @@ begin
     'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Installed', Installed) and (Installed = 1);
 end;
 [Run]
-Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installation des composants Windows…"; Flags: waituntilterminated; Check: not IsVisualCppRuntimeInstalled
+Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installation des composants Windows…"; Flags: shellexec waituntilterminated; Check: not IsVisualCppRuntimeInstalled
