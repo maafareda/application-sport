@@ -1,0 +1,14 @@
+.git
+.vs
+.vscode
+**/node_modules
+**/dist
+**/target
+**/build
+**/.angular
+**/.env
+**/.env.*
+**/images
+Reda
+livraison
+app
