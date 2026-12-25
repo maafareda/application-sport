@@ -1,0 +1,17 @@
+ANIS GYM SUPPLY — VERSION LOCALE WINDOWS
+
+Pour installer
+1. Sur un PC Windows 10 ou 11 64 bits, ouvrez Anis-Gym-Setup.exe.
+2. Terminez l’installation. Un raccourci apparaît sur le Bureau.
+3. Ouvrez Anis Gym Supply depuis ce raccourci.
+
+L’application fonctionne sans Internet. Chaque PC possède ses propres données.
+Elle ne partage pas automatiquement les données avec un autre PC ou un téléphone.
+Pour transférer les données, utilisez Paramètres > Sauvegarder sur l’ancien PC,
+puis Paramètres > Restaurer sur le nouveau PC. La restauration remplace les données
+locales et redémarre l’application. Faites une sauvegarde avant de restaurer.
+
+La base est stockée dans le profil Windows de l’utilisateur, dans le dossier
+Anis Gym Supply\donnees sous %APPDATA%. Conservez une copie de sauvegarde ailleurs.
+Pour désinstaller, utilisez les applications installées dans les paramètres Windows.
+Les données du profil restent conservées après la désinstallation.
