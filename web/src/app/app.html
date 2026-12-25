@@ -1,0 +1,218 @@
+<ng-template #glyph let-i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons[i]"></path></svg></ng-template>
+<div class="shell" [class.light]="light" [class.home]="section === 0" [attr.dir]="arabic ? 'rtl' : 'ltr'">
+  <aside>
+    <button type="button" class="logo-frame" (click)="logoInput.click()" [attr.aria-label]="tr('Logo')"><img [src]="logoUrl" alt="Aniss Fitness"></button>
+    <input #logoInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="uploadLogo($event)">
+    <nav aria-label="Navigation">
+      @for (i of navigation; track i) {
+        <button [class.active]="section === i" [attr.aria-current]="section === i ? 'page' : null" (click)="go(i)">
+          <ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:i}"></ng-container>{{title(i)}}
+          @if (i === 8 && alerts.length) { <span class="count">{{alerts.length}}</span> }
+        </button>
+      }
+    </nav>
+    <div class="side-tagline">Stronger Business...<br>Bigger Success</div>
+  </aside>
+  <main>
+    <header>
+      <div class="brand-title" dir="ltr"><div class="crown">♛</div><div>ANISS <span>FITNESS</span></div><small>STOCK · SALES · PROFIT</small></div>
+      <div class="header-tools">
+        <div class="tools">
+          <button class="tool" [class.selected]="language === 'en'" (click)="setLanguage('en')">🇬🇧 English</button>
+          <button class="tool" [class.selected]="language === 'fr'" (click)="setLanguage('fr')">🇫🇷 Français</button>
+          <button class="tool" [class.selected]="language === 'ar'" (click)="setLanguage('ar')">🇲🇦 العربية</button>
+          <button class="tool theme-tool" (click)="toggleTheme()" [attr.aria-label]="light ? 'Mode sombre' : 'Mode clair'">{{light ? '☾' : '☼'}}</button>
+        </div>
+        <small>{{arabic ? 'أنيس · محلي' : language === 'en' ? 'Anis · Local' : 'Anis · Local'}}</small>
+      </div>
+    </header>
+    @if (offline || error && !modal) { <div class="banner" role="status">{{error || tr('Connexion indisponible')}} <button (click)="load()">{{tr('Réessayer')}}</button></div> }
+    <div class="heading">
+      <div><div class="eyebrow">{{arabic ? 'الإدارة' : 'GESTION'}} / {{title(section)}}</div>
+        <h1>{{section === 0 ? (arabic ? 'لوحة القيادة' : 'Tableau de bord') : title(section)}}</h1>
+        <p class="muted">{{tr(section === 0 ? 'Voici la situation de votre salle aujourd’hui.' : 'Gestion de votre activité')}}</p>
+      </div>
+      @switch (section) {
+        @case (0) { <button class="primary" (click)="go(3)">＋ {{tr('Nouvelle vente')}}</button> }
+        @case (1) { <button class="primary" (click)="open('Produit')">＋ {{tr('Ajouter un produit')}}</button> }
+        @case (2) { <div class="tools"><button (click)="open('Perte')">{{tr('Déclarer une perte')}}</button><button (click)="open('Produit')">＋ {{tr('Ajouter un produit')}}</button><button class="primary" (click)="open('Achat')">＋ {{tr('Nouvel achat')}}</button></div> }
+        @case (4) { <button class="primary" (click)="open('Client')">＋ {{tr('Ajouter un client')}}</button> }
+        @case (5) { <button class="primary" (click)="exportSales()">Export CSV</button> }
+      }
+    </div>
+    @if (loading) { <p class="muted">{{arabic ? 'جار التحميل…' : 'Chargement…'}}</p> }
+    @if (section === 0 || section === 6) {
+      <div class="period"><select [(ngModel)]="period" (ngModelChange)="load()">
+        <option value="jour">{{tr('Aujourd’hui')}}</option><option value="mois">{{tr('Ce mois')}}</option><option value="annee">{{tr('Cette année')}}</option>
+      </select>
+      @if (section === 6) { <a [href]="'/api/rapports/export.pdf'+range()">Export PDF</a><a [href]="'/api/rapports/export.csv'+range()">Export CSV</a> }</div>
+      <div class="metrics">
+        @for (m of metrics; track m.label; let i = $index) {
+          <article class="metric" [class]="metricClasses[i]">
+            <div class="metric-top"><span>{{tr(m.label)}}</span><span class="metric-icon" aria-hidden="true">{{metricEmoji[i]}}</span></div>
+            <div class="value">{{m.value}}</div><small>{{tr(m.note)}}</small>
+          </article>
+        }
+      </div>
+      <div class="grid">
+        @if (section === 0) {
+          <article class="panel summary-panel">
+            <div class="panel-title"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:6}"></ng-container><h2>{{arabic ? 'ملخص النشاط لهذا الشهر' : language === 'en' ? 'Monthly activity summary' : 'Résumé de l’activité du mois'}}</h2></div>
+            <div class="summary-body"><div class="growth-arrow">↗</div><div class="summary-values">
+              <p><span>{{arabic ? 'عدد المبيعات' : language === 'en' ? 'Number of sales' : 'Nombre de ventes'}}</span><b>{{monthlyDashboard['nombre_ventes'] || 0}}</b></p>
+              <p><span>{{tr('Chiffre d’affaires')}}</span><b>{{money(monthlyDashboard['chiffre_affaires'])}}</b></p>
+              <p><span>{{tr('Bénéfice')}}</span><b>{{money(monthlyDashboard['benefice_ventes'])}}</b></p>
+            </div></div>
+          </article>
+        } @else {
+        <article class="panel">
+          <div class="panel-title"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:6}"></ng-container><h2>{{tr('Évolution des ventes')}}</h2></div>
+          <p class="muted caption">{{arabic ? 'رقم المعاملات يومياً' : 'Chiffre d’affaires par jour'}}</p>
+          <div class="chart">
+            <svg viewBox="0 0 480 174" role="img" [attr.aria-label]="tr('Évolution des ventes')">
+              <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f5c64a" stop-opacity=".4"/><stop offset="1" stop-color="#f5c64a" stop-opacity=".02"/></linearGradient></defs>
+              @for (t of chartData.ticks; track t.y) { <line x1="50" x2="460" [attr.y1]="t.y" [attr.y2]="t.y" class="gridline"/><text x="44" [attr.y]="t.y+4" text-anchor="end">{{t.value}}</text> }
+              @if (chartData.points.length) {
+                <path [attr.d]="chartData.area" fill="url(#chart-fill)"/><path [attr.d]="chartData.line" fill="none" stroke="#f5c64a" stroke-width="3" stroke-linejoin="round"/>
+                @for (p of chartData.points; track p.day; let i=$index) {
+                  <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" fill="#f5c64a"><title>{{date(p.day)}} · {{money(p.total)}}</title></circle>
+                  @if (chartData.points.length < 9 || i % 5 === 0 || i === chartData.points.length-1) { <text [attr.x]="p.x" y="164" text-anchor="middle">{{date(p.day).slice(0,5)}}</text> }
+                }
+              } @else { <text x="250" y="85" text-anchor="middle">{{tr('Aucune donnée')}}</text> }
+            </svg>
+          </div>
+        </article>
+        }
+        <article class="panel">
+          <div class="panel-title"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:8}"></ng-container><h2>{{title(8)}}</h2></div>
+          @for (s of alerts; track s.id) {
+            <div class="row alert-row">@if (s.chemin_image) { <img class="thumb" [src]="'/api/produits/'+s.produit_id+'/photo'" [alt]="s.produit"> } @else { <span class="symbol">!</span> }<div class="grow"><b>{{s.produit}}</b><br><small>{{tr('Expire le')}} {{date(s.date_expiration)}}</small></div>
+              <span class="badge" [class]="alertClass(s.date_expiration)">{{daysLeft(s.date_expiration)}} {{arabic ? 'يوم' : 'j'}}</span>
+            </div>
+          } @empty { <p class="muted caption">{{tr('Aucune donnée')}}</p> }
+          <button class="text-button" (click)="go(8)">{{arabic ? 'عرض كل التنبيهات' : 'Voir toutes les alertes'}} →</button>
+        </article>
+      </div>
+      @if (section === 0) {
+        <article class="panel"><div class="between"><div class="panel-title"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:5}"></ng-container><h2>{{tr('Ventes récentes')}}</h2></div><button class="text-button" (click)="go(5)">{{tr('Tout voir')}} →</button></div>
+          <div class="table-scroll"><table><thead><tr><th>{{tr('Date')}}</th><th>{{tr('Client')}}</th><th>{{tr('Total')}}</th><th>{{arabic ? 'الحالة' : 'État'}}</th></tr></thead><tbody>
+            @for (s of dashboard['ventes'] || []; track s.id) { <tr><td>{{date(s.date_vente)}}</td><td>{{s.client || tr('Comptoir')}}</td><td class="amount">{{money(s.total)}}</td><td><span class="badge" [class]="statusClass(s.statut)">{{tr(s.statut)}}</span></td></tr> }
+            @empty { <tr><td colspan="4" class="muted">{{tr('Aucune donnée')}}</td></tr> }
+          </tbody></table></div>
+        </article>
+      }
+    }
+    @if (section >= 1 && section <= 5 || section === 8) {
+      <div class="filters"><input class="search" [(ngModel)]="search" [placeholder]="tr('Rechercher')+'…'">
+        @if (section === 5) { <label>{{tr('Du')}} <input type="date" [(ngModel)]="dateFrom"></label><label>{{tr('Au')}} <input type="date" [(ngModel)]="dateTo"></label><button (click)="dateFrom='';dateTo=''">{{arabic ? 'مسح' : 'Effacer les dates'}}</button> }
+      </div>
+    }
+    @if (section === 1 || section === 2) {
+      <div class="cards">@for (p of (section === 2 ? filteredProducts : filtered); track p.id) {
+        <article class="card product-card">
+          @if (p.chemin_image) { <img class="photo" [src]="'/api/produits/'+p.id+'/photo'" [alt]="p.nom"> } @else { <div class="product"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:1}"></ng-container><span>ANISS FITNESS</span></div> }
+          <h2>{{p.nom}}</h2><p class="muted">{{p.marque}} · {{p.categorie}}</p>
+          <div class="between"><strong class="amount">{{money(p.prix_vente_conseille)}}</strong><span class="badge" [class]="p.stock <= p.seuil_stock_bas ? 'warning' : 'good'">{{p.stock}} {{tr('unités')}}</span></div>
+          <div class="tools"><button (click)="open('Produit',p)">{{tr('Modifier')}}</button><button (click)="remove('produits',p)">{{tr('Supprimer')}}</button></div>
+        </article>
+      } @empty { <p class="muted">{{tr('Aucune donnée')}}</p> }</div>
+    }
+    @if (section === 3) {
+      <article class="panel cart"><h2>{{tr('Panier')}}</h2>
+        <div class="form-grid sale-entry">
+          <label>{{tr('Produit')}}<select [(ngModel)]="saleProductId" (ngModelChange)="selectSaleProduct()"><option value="">{{tr('Choisir')}}</option>@for (p of products; track p.id) { <option [value]="p.id" [disabled]="p.archive || !p.stock">{{p.nom}} · {{p.stock}}</option> }</select></label>
+          <label>{{tr('Quantité')}}<input type="number" min="1" [(ngModel)]="saleQuantity"></label>
+          <label>{{tr('Prix de vente')}} (DH)<input type="number" min="0" step="0.01" [(ngModel)]="salePrice"></label>
+          <label>{{tr('Date')}}<input type="date" [(ngModel)]="saleDate"></label>
+        </div>
+        <button class="primary" (click)="addSelected()">{{tr('Ajouter au panier')}}</button>
+        @for (l of cart; track l.id; let i = $index) { <div class="row"><b>{{l.nom}}</b><input type="number" min="1" [(ngModel)]="l.quantite" (ngModelChange)="updatePreview()"><input type="number" min="0" [(ngModel)]="l.prix_vendu_unitaire" (ngModelChange)="updatePreview()"><button (click)="cart.splice(i,1);updatePreview()">×</button></div> }
+        <div class="form-grid">
+          <label>{{tr('Client')}}<select [(ngModel)]="saleClient"><option value="">{{tr('Vente comptoir')}}</option>@for (c of clients; track c.id) { <option [value]="c.id">{{c.nom}}</option> }</select></label>
+          <label>{{tr('Remise (DH)')}}<input type="number" min="0" [(ngModel)]="discount" (ngModelChange)="updatePreview()"></label>
+          <label>{{tr('Montant donné (DH)')}}<input type="number" min="0" [(ngModel)]="advance" (ngModelChange)="updatePreview()"></label>
+          <label>{{tr('Mode')}}<select [(ngModel)]="mode"><option value="ESPECES">{{tr('Espèces')}}</option><option value="VIREMENT">{{tr('Virement')}}</option></select></label>
+        </div>
+        <div class="tools">
+          <button (click)="open('Client')">{{tr('Ajouter un client')}}</button>
+          @if (selectedClient; as c) {
+            <button (click)="open('Client',c)">{{tr('Modifier')}}</button>
+            <button (click)="remove('clients',c)">{{tr('Supprimer')}}</button>
+          }
+        </div>
+        <label><input type="checkbox" [(ngModel)]="confirmBelowCost" style="display:inline;width:auto"> {{tr('Autoriser une vente sous le prix d’achat')}}</label>
+        <div class="between"><strong>Total {{money(preview['total'])}}</strong><button (click)="advance=(preview['total'] || 0)/100;updatePreview()">{{tr('Tout payé')}}</button></div>
+        <button class="primary full" [disabled]="!cart.length || busy" (click)="sell()">{{tr('Enregistrer la vente')}}</button>
+      </article>
+    }
+    @if (section === 2 || section === 4 || section === 5 || section === 8) {
+      <article class="panel table-scroll"><table>
+        <thead><tr>
+          @if (section === 2 || section === 8) { <th>{{tr('Produit')}}</th><th>{{tr('Quantité')}}</th><th>{{tr('Expire le')}}</th><th>{{tr('État')}}</th> }
+          @if (section === 2) { <th>{{tr('Actions')}}</th> }
+          @if (section === 4) { <th>{{tr('Client')}}</th><th>{{tr('Téléphone')}}</th><th>{{arabic ? 'المبلغ المتبقي' : 'Reste dû'}}</th><th>{{arabic ? 'إجراءات' : 'Actions'}}</th> }
+          @if (section === 5) { <th>{{tr('Date')}}</th><th>{{tr('Client')}}</th><th>{{tr('Produit')}}</th><th>{{tr('Quantité')}}</th><th>{{tr('Total')}}</th><th>{{tr('Bénéfice')}}</th><th>{{tr('État')}}</th><th>{{tr('Actions')}}</th> }
+        </tr></thead><tbody>
+        @for (r of (section === 8 ? alertRows : section === 5 ? datedSales : filtered); track r.id) {
+          <tr>
+            @if (section === 2 || section === 8) { <td><b>{{r.produit}}</b></td><td>{{r.quantite_restante}}</td><td>{{date(r.date_expiration)}}</td><td><span class="badge" [class]="alertClass(r.date_expiration)">{{daysLeft(r.date_expiration)}} {{arabic ? 'يوم' : 'jours'}}</span></td> }
+            @if (section === 2) { <td><div class="tools"><button (click)="open('Achat',r)">{{tr('Modifier')}}</button><button (click)="remove('lots',r)">{{tr('Supprimer')}}</button></div></td> }
+            @if (section === 4) { <td><b>{{r.nom}}</b></td><td>{{r.telephone || '—'}}</td><td>{{money(r.reste_du)}}</td><td><div class="tools"><button (click)="open('Client',r)">{{tr('Modifier')}}</button><button [disabled]="!r.reste_du" (click)="open('Paiement',r)">{{tr('Encaisser')}}</button><button (click)="remove('clients',r)">{{tr('Supprimer')}}</button></div></td> }
+            @if (section === 5) { <td>{{date(r.date_vente)}}</td><td>{{r.client || tr('Comptoir')}}</td><td>{{r.produits}}</td><td>{{r.quantite}}</td><td class="amount">{{money(r.total)}}</td><td>{{r.statut === 'ANNULEE' ? '—' : money(r.total-r.cout)}}</td><td><span class="badge" [class]="statusClass(r.statut)">{{tr(r.statut)}}</span></td><td><div class="tools"><button (click)="detail(r)">{{tr('Détails')}}</button>@if (r.statut !== 'ANNULEE') { <button (click)="editSale(r)">{{tr('Modifier')}}</button><button (click)="open('Annulation',r)">{{tr('Annuler la vente')}}</button> }</div></td> }
+          </tr>
+        } @empty { <tr><td colspan="5" class="muted">{{tr('Aucune donnée')}}</td></tr> }
+        </tbody></table>
+      </article>
+    }
+    @if (section === 7) {
+      <article class="panel settings"><h2>{{tr('Paramètres de la salle')}}</h2><p class="muted">{{dashboard['nom_salle']}}</p><button (click)="open('Paramètres',dashboard)">{{tr('Modifier')}}</button>
+        @if (localMode) { <hr><h2>{{tr('Données locales')}}</h2><p class="muted">{{tr('Enregistrez une sauvegarde pour transférer vos données sur un autre PC.')}}</p><div class="tools"><button (click)="backup(false)">{{tr('Sauvegarder')}}</button><button (click)="backup(true)">{{tr('Restaurer')}}</button></div> }
+      </article>
+    }
+    @if (notice) { <div class="toast" role="status">{{notice}}</div> }
+  </main>
+  @if (modal) {
+    <div class="overlay"><section class="dialog" role="dialog" aria-modal="true"><h2>{{tr(modal)}}</h2>
+      @if (modal === 'Détail vente') {
+        <p>#{{form['id']}} · {{money(form['total'])}}</p>
+        @for (l of form['lignes'] || []; track l.id) { <p>{{l.produit}} · {{l.quantite}} × {{money(l.prix_vendu_unitaire)}}</p> }
+        <div class="actions"><a [href]="'/api/ventes/'+form['id']+'/recu.pdf'" target="_blank">{{tr('Reçu PDF')}}</a><button (click)="cancelSale()">{{tr('Annuler la vente')}}</button><button (click)="modal=''">{{tr('Fermer')}}</button></div>
+      } @else if (modal === 'Modifier vente') {
+        <form (ngSubmit)="saveEditedSale()">
+          <label>{{tr('Date')}}<input type="date" name="editDate" [(ngModel)]="editDate" required></label>
+          <label>{{tr('Client')}}<select name="editClient" [(ngModel)]="editClient"><option value="">{{tr('Vente comptoir')}}</option>@for (c of clients; track c.id) { <option [value]="c.id">{{c.nom}}</option> }</select></label>
+          @for (l of editLines; track $index) {
+            <div class="form-grid">
+              <b>{{l.nom}}</b>
+              <label>{{tr('Quantité')}}<input type="number" [name]="'q'+$index" min="1" step="1" [(ngModel)]="l.quantite" required></label>
+              <label>{{tr('Prix')}} (DH)<input type="number" [name]="'p'+$index" min="0" step="0.01" [(ngModel)]="l.prix" required></label>
+              <button type="button" (click)="editLines.splice($index,1)">{{tr('Supprimer')}}</button>
+            </div>
+          }
+          <label>{{tr('Produit')}}<select name="editProduct" [(ngModel)]="editProduct"><option value="">{{tr('Choisir')}}</option>@for (p of products; track p.id) { <option [value]="p.id">{{p.nom}}</option> }</select></label>
+          <button type="button" (click)="addEditLine()">{{tr('Ajouter un produit')}}</button>
+          <label>{{tr('Remise (DH)')}}<input type="number" name="editDiscount" min="0" step="0.01" [(ngModel)]="editDiscount"></label>
+          <label><input type="checkbox" name="editConfirm" [(ngModel)]="editConfirm"> {{tr('Autoriser une vente sous le prix d’achat')}}</label>
+          <p>{{tr('Total')}} · {{money(editTotal*100)}}</p>
+          @if (error) { <p class="error">{{error}}</p> }
+          <div class="actions"><button type="button" (click)="modal='';error=''">{{tr('Annuler')}}</button><button class="primary" type="submit" [disabled]="busy">{{tr('Enregistrer')}}</button></div>
+        </form>
+      } @else {
+        <form (ngSubmit)="save()">
+          @for (f of fields; track f.key) {
+            <label>{{tr(f.label)}}
+              @if (f.type === 'select') {
+                <select [name]="f.key" [(ngModel)]="form[f.key]" [required]="!f.optional"><option value="">{{tr('Choisir')}}</option>@for (o of f.options || []; track o.id) { <option [ngValue]="o.id">{{tr(o.nom)}}</option> }</select>
+              } @else {
+                <input [name]="f.key" [type]="f.type === 'money' ? 'number' : f.type || 'text'" [attr.step]="f.type === 'money' ? '0.01' : null" [(ngModel)]="form[f.key]" [required]="!f.optional">
+              }
+            </label>
+          }
+          @if (modal === 'Produit' || modal === 'Paramètres') { <label>{{tr(modal === 'Produit' ? 'Photo' : 'Logo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label> }
+          @if (error) { <p class="error">{{error}}</p> }
+          <div class="actions"><button type="button" (click)="modal='';error=''">{{tr('Annuler')}}</button><button class="primary" type="submit" [disabled]="busy">{{tr('Enregistrer')}}</button></div>
+        </form>
+      }
+    </section></div>
+  }
+</div>

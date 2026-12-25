@@ -1,0 +1,19 @@
+# Base temporaire de développement du serveur. Ne pas utiliser sur les PC clients.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gym_supply
+      POSTGRES_USER: ${APP_DATABASE_USER:?Définir APP_DATABASE_USER}
+      POSTGRES_PASSWORD: ${APP_DATABASE_PASSWORD:?Définir APP_DATABASE_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - gym_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  gym_dev_data:
