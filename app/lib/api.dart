@@ -46,13 +46,17 @@ class GymApi {
       if (body!=null) {req.headers.contentType=ContentType.json;req.write(jsonEncode(body));}
       final res=await req.close().timeout(const Duration(seconds: 20));
       final text=await utf8.decoder.bind(res).join();
-      final data=text.isEmpty?null:jsonDecode(text);
+      dynamic data;
+      try { data=text.isEmpty?null:jsonDecode(text); }
+      on FormatException { throw const ApiException('Réponse du serveur invalide. Réessayez plus tard.'); }
       if (res.statusCode>=400) throw ApiException(data is Map ? data['message']?.toString() ?? 'Erreur serveur (${res.statusCode})' : 'Erreur serveur (${res.statusCode})');
       return data;
     } on SocketException {
       throw const ApiException('Pas de connexion : rien n’est enregistré');
     } on HttpException {
       throw const ApiException('Pas de connexion : rien n’est enregistré');
+    } on TimeoutException {
+      throw const ApiException('Délai de connexion dépassé. Vérifiez Internet puis réessayez.');
     } finally {client.close(force:true);}
   }
   Future<Uint8List?> image(int id) async {
