@@ -22,3 +22,35 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+docs/
+livraison/
+Reda/
+Reda-Local/
+/desktop/node_modules/
+/installer/vc_redist.x64.exe
+build/
+
+/server/target/
+.env
+.env.*
+!.env.example
+
+/server/images/
+
+# Outils et fichiers générés locaux
+.vs/
+.vscode/
+.idea/
+.angular/
+node_modules/
+dist/
+coverage/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.exe
+*.tmp
+Thumbs.db
+.DS_Store

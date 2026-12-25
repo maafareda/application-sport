@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anis Gym Supply — Maquette</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#101113;--panel:#191b1f;--line:#303238;--muted:#a4a6af;--gold:#f5c542;--green:#62d6a0;--red:#ff7272;--orange:#ffac58;--text:#f4f4f5}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:8px 14px}button:hover{border-color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}.side{background:#151619;border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px 22px;border-bottom:1px solid var(--line)}.mark{width:43px;height:43px;border-radius:12px;background:var(--gold);color:#17140b;display:grid;place-items:center;font-weight:900;font-size:25px}.brand strong{display:block;font-size:20px;letter-spacing:1px;line-height:1.1}.brand small{color:var(--gold);font-weight:700;letter-spacing:1.4px}.nav{display:grid;gap:6px}.nav button{display:flex;align-items:center;gap:12px;text-align:left;border-color:transparent;background:transparent;min-height:46px;color:#c4c5cc}.nav button.active{background:#30291a;color:var(--gold);border-color:#665222;font-weight:600}.ico{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.profile{margin-top:auto;border-top:1px solid var(--line);padding:18px 6px 0;display:flex;gap:10px;align-items:center}.avatar{background:#34302a;color:var(--gold);border:1px solid #665222;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-weight:bold}.sub,small{color:var(--muted)}main{padding:24px 34px 40px;min-width:0;max-width:1700px;width:100%;margin:auto;align-self:start}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;gap:12px}.eyebrow{color:var(--muted);font-size:13px;letter-spacing:1.2px;text-transform:uppercase}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);padding:5px 10px;border-radius:20px;font-size:13px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}h1{font-size:32px;line-height:1.2;margin:0 0 5px;letter-spacing:-.8px}h2{font-size:20px;margin:0;letter-spacing:-.3px}h3{margin:0;font-size:16px}.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:26px 0 20px}.primary{background:var(--gold);border-color:var(--gold);color:#19150b;font-weight:700}.alertbar{border:1px solid #624b24;background:#262117;border-radius:12px;display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:20px}.alertbar .ico{color:var(--gold)}.alertbar button{margin-left:auto;background:transparent;color:var(--gold);border:0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px}.card{padding:17px;min-width:0}.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);gap:5px}.metric-icon{width:34px;height:34px;border-radius:9px;background:#332b18;color:var(--gold);display:grid;place-items:center}.value{font-size:clamp(22px,2.2vw,32px);font-weight:700;letter-spacing:-1px;margin:12px 0 2px;white-space:nowrap}.positive{color:var(--green)}.warning{color:var(--orange)}.negative{color:var(--red)}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:16px;margin-bottom:18px}.panel{padding:20px;min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.chart{width:100%;display:block;height:auto}.legend{display:flex;gap:18px;color:var(--muted);font-size:13px}.key{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row .end{margin-left:auto;text-align:right}.symbol{width:36px;height:36px;display:grid;place-items:center;background:#30291b;border-radius:9px;color:var(--gold);flex:none}.link{border:0;background:transparent;color:var(--gold);padding:4px 8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:13px}td,th{padding:12px 10px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}.product{display:flex;align-items:center;gap:12px}.tin{height:44px;width:34px;border-radius:6px 6px 9px 9px;background:linear-gradient(90deg,#36383c,#101114 28%,#33353a 80%,#151619);border:1px solid #494a50;position:relative;display:grid;place-items:center;font-size:8px;color:var(--gold);font-weight:800}.tin:before{content:"";position:absolute;top:-4px;left:1px;right:1px;height:6px;background:#44464a;border-radius:3px}.badge{border-radius:20px;padding:4px 9px;font-size:13px;background:#222b27;color:var(--green);display:inline-block}.badge.warn{background:#332719;color:var(--orange)}.badge.bad{background:#342123;color:var(--red)}select,input{background:#141518;border:1px solid #3a3c43;border-radius:8px;padding:9px 12px;min-height:40px;color:var(--text)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{flex:1;min-width:180px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.productcard{padding:18px}.productcard .tin{width:56px;height:70px;margin:10px auto 20px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:36px 10px}.notice{color:var(--muted);font-size:13px;margin-top:20px}dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(470px,92vw);padding:24px}dialog::backdrop{background:#000a}.field{display:grid;gap:5px;margin:12px 0}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}#toast{position:fixed;bottom:20px;right:22px;background:#29271e;border:1px solid #705b2b;border-radius:10px;padding:12px 18px;display:none;z-index:5}.salegrid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.salegrid .panel{align-self:start}.mutedline{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.large{font-size:26px;font-weight:700;color:var(--gold)}
+@media(max-width:1100px){.shell{grid-template-columns:195px minmax(0,1fr)}main{padding:20px}.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.side{padding:20px 10px}.brand strong{font-size:17px}}@media(max-width:720px){.shell{display:block}.side{gap:12px;border-right:0}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.profile{display:none}.brand{padding-bottom:10px}.salegrid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-wrap:wrap}.top{flex-wrap:wrap}}
+</style>
+<link rel="stylesheet" href="preferences.css"></head>
+<body>
+<div class="shell">
+<aside class="side">
+<div class="brand"><div class="mark">A</div><div><strong>ANIS GYM</strong><small>SUPPLY</small></div></div>
+<nav class="nav" id="nav" aria-label="Navigation principale"></nav>
+<div class="profile"><div class="avatar">A</div><div><strong>Anis</strong><br><small>Propriétaire</small></div></div>
+</aside>
+<main>
+<div class="top"><span class="eyebrow">Espace de gestion</span><div class="tools"><button id="themeToggle" type="button"></button><button id="langToggle" type="button"></button><span class="pill"><span class="dot"></span> Maquette · données fictives</span></div></div>
+<div id="view"></div>
+<div class="notice">Anis Gym Supply · Prototype visuel Windows · Aucune donnée réelle enregistrée</div>
+</main>
+</div>
+<dialog id="dialog"><form id="modalform"><h2 id="modalTitle"></h2><div id="modalFields"></div><div class="actions"><button type="button" id="cancel">Annuler</button><button class="primary" type="submit">Valider la démo</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="preferences.js"></script><script>
+const paths={
+home:'<path d="M3 10 12 3l9 7v10H5V10"/><path d="M9 20v-7h6v7"/>',
+box:'<path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 5 9-5M12 12v9"/>',
+stock:'<path d="M3 5h18v6H3zM3 14h18v6H3zM7 8h3m-3 9h3"/>',
+cart:'<path d="M2 4h3l3 12h11l3-9H6M9 20h1m8 0h1"/>',
+users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
+history:'<path d="M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5M12 7v5l4 2"/>',
+chart:'<path d="M3 20h18M6 16v-5m6 5V5m6 11V8"/>',
+gear:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/>',
+alert:'<path d="m12 3 10 18H2zM12 9v5m0 3v1"/>',
+money:'<rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3"/>'
+};
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||paths.box)+'</svg>';
+const pages=[['Accueil','home'],['Produits','box'],['Stock','stock'],['Vendre','cart'],['Clients et crédits','users'],['Ventes','history'],['Rapports','chart'],['Paramètres','gear']];
+const products=[['Whey Gold Standard','Optimum Nutrition','850 DH','24','Disponible','WHEY'],['Créatine Monohydrate','Applied Nutrition','350 DH','8','Stock bas','CREA'],['BCAA 2:1:1','Scitec Nutrition','420 DH','15','Disponible','BCAA'],['Pre-Workout','MyProtein','480 DH','4','Stock bas','PRE'],['Mass Gainer','Dymatize','720 DH','12','Disponible','MASS']];
+const clients=[['Mohamed El Amine','06 12 34 56 78','1 250 DH'],['Youssef Alaoui','06 23 45 67 89','800 DH'],['Sara Benali','06 34 56 78 90','400 DH']];
+const sales=[['V-0105','Aujourd’hui','Mohamed El Amine','1 150 DH','Partielle'],['V-0104','Aujourd’hui','Vente comptoir','850 DH','Payée'],['V-0103','Hier','Sara Benali','720 DH','Payée'],['V-0102','Hier','Youssef Alaoui','1 200 DH','Non payée']];
+const badge=s=>'<span class="badge '+(/bas|Partielle/.test(s)?'warn':/Non payée|Expiré/.test(s)?'bad':'')+'">'+s+'</span>';
+const tin=p=>productPhotos.has(p[0])?'<span class="tin photo"><img alt="" src="'+productPhotos.get(p[0])+'"></span>':'<span class="tin">'+p[5]+'</span>';
+const btn=(s,p)=>'<button class="link" data-go="'+p+'">'+s+' →</button>';
+let page='Accueil',period='Ce mois',cart=[];
+const chart='<svg class="chart" viewBox="0 0 520 208" role="img" aria-label="Graphique de démonstration des ventes sur sept jours"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f5c542" stop-opacity=".30"/><stop offset="1" stop-color="#f5c542" stop-opacity="0"/></linearGradient></defs>'+[28,70,112,154].map((y,i)=>'<path d="M54 '+y+'H506" stroke="#33353b" stroke-dasharray="4 4"/><text x="0" y="'+(y+4)+'" fill="#a4a6af" font-size="11">'+['3 000','2 000','1 000','0'][i]+'</text>').join('')+'<path d="M54 135L128 109 202 119 278 65 354 80 430 40 506 28V154H54Z" fill="url(#fill)"/><path d="M54 135L128 109 202 119 278 65 354 80 430 40 506 28" stroke="#f5c542" stroke-width="3" fill="none" stroke-linejoin="round"/>'+['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map((d,i)=>'<text x="'+(54+i*75)+'" y="184" text-anchor="middle" fill="#a4a6af" font-size="12">'+d+'</text>').join('')+'</svg>';
+function heading(title,sub,action=''){return '<div class="heading"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div></div>'+action+'</div>'}
+function table(headers,rows){return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function salesTable(){return table(['Vente','Date','Client','Total','État'],sales.map(r=>[r[0],r[1],r[2],r[3],badge(r[4])]))}
+function home(){return heading('Bonjour Anis','Voici la situation de votre activité.', '<button class="primary" data-go="Vendre">＋ Nouvelle vente</button>')+
+'<div class="alertbar">'+icon('alert')+'<div><strong>3 alertes à vérifier</strong><br><small>2 produits en stock bas · 1 lot expire bientôt</small></div><button data-go="Stock">Voir le stock →</button></div>'+
+'<div class="metrics">'+[['Chiffre d’affaires','12 450 DH','Période du mois','chart'],['Bénéfice sur ventes','3 280 DH','Période du mois','money'],['Encaissé','9 800 DH','Période du mois','cart'],['Reste à récupérer','2 650 DH','Situation actuelle','users']].map(m=>'<div class="card"><div class="metric-top"><span>'+m[0]+'</span><span class="metric-icon">'+icon(m[3])+'</span></div><div class="value">'+m[1]+'</div><small>'+m[2]+'</small></div>').join('')+'</div>'+
+'<div class="grid"><section class="panel"><div class="panelhead"><div><h2>Évolution des ventes</h2><small>Chiffre d’affaires en DH</small></div><select id="period" aria-label="Période">'+['Cette semaine','Ce mois','Cette année'].map(p=>'<option '+(p===period?'selected':'')+'>'+p+'</option>').join('')+'</select></div>'+chart+'<div class="legend"><span><i class="key" style="background:var(--gold)"></i>Ventes</span><span>Données illustratives</span></div></section>'+
+'<section class="panel"><div class="panelhead"><h2>À surveiller</h2>'+btn('Stock','Stock')+'</div>'+[['Stock bas','Créatine Monohydrate','8 unités','warning'],['Expire bientôt','BCAA 2:1:1','Dans 24 jours','negative'],['Crédits clients','3 clients à relancer','2 450 DH','warning']].map((a,i)=>'<div class="row"><div class="symbol">'+icon(i===2?'users':'alert')+'</div><div><strong class="'+a[3]+'">'+a[0]+'</strong><br><small>'+a[1]+'</small></div><div class="end"><small>'+a[2]+'</small></div></div>').join('')+'<div class="mutedline">'+btn('Voir les clients','Clients et crédits')+'</div></section></div>'+
+'<section class="panel"><div class="panelhead"><h2>Ventes récentes</h2>'+btn('Toutes les ventes','Ventes')+'</div>'+salesTable()+'</section>'}
+function catalog(){return heading('Produits','Catalogue des produits et disponibilité.', '<button class="primary" data-modal="Ajouter un produit">＋ Ajouter un produit</button>')+'<div class="toolbar"><input id="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><select id="filter" aria-label="État"><option>Tous</option><option>Disponible</option><option>Stock bas</option></select></div><div class="cards" id="catalog"></div>'}
+function drawCatalog(){let q=(document.querySelector('#search')?.value||'').toLowerCase(),f=document.querySelector('#filter')?.value;let list=products.filter(p=>(p[0]+' '+p[1]).toLowerCase().includes(q)&&(f==='Tous'||p[4]===f));document.querySelector('#catalog').innerHTML=list.map(p=>'<div class="card productcard">'+tin(p)+'<h3>'+p[0]+'</h3><small>'+p[1]+'</small><div class="value">'+p[2]+'</div>'+badge(p[4])+'<div class="mutedline"><button data-detail="'+p[0]+'">Voir la fiche</button></div></div>').join('')||'<div class="empty">Aucun produit trouvé. Modifiez la recherche.</div>'}
+function stock(){return heading('Stock','Lots, dates d’expiration et quantités disponibles.','<button class="primary" data-modal="Enregistrer un achat">＋ Nouvel achat</button>')+'<section class="panel"><h2>Lots en stock</h2>'+table(['Produit','Quantité','Expire le','État','Action'],products.map((p,i)=>[p[0],p[3],(['18/08/2027','12/06/2027','17/01/2027','10/02/2027','20/07/2027'][i]||'—'),badge((['Disponible','Stock bas','Expire bientôt','Stock bas','Disponible'][i]||'Stock bas')),'<button data-modal="Déclarer une perte">Déclarer une perte</button>']))+'</section>'}
+function sell(){return heading('Nouvelle vente','Sélectionnez les produits pour préparer une vente.')+'<div class="salegrid"><section class="panel"><h2>Produits</h2>'+products.map((p,i)=>'<div class="row">'+tin(p)+'<div><strong>'+p[0]+'</strong><br><small>'+p[2]+'</small></div><button class="end" data-add="'+i+'">＋ Ajouter</button></div>').join('')+'</section><section class="panel"><h2>Panier</h2><div class="field"><label for="client">Client</label><select id="client"><option>Vente comptoir</option>'+clients.map(c=>'<option>'+c[0]+'</option>').join('')+'</select></div>'+ (cart.length?cart.map((i,n)=>'<div class="row"><div>'+products[i][0]+'<br><small>'+products[i][2]+'</small></div><button class="end" data-remove="'+n+'">Retirer</button></div>').join(''):'<div class="empty">Ajoutez un produit au panier.</div>')+'<div class="field"><label>Montant donné</label><input placeholder="Montant en DH" type="number" min="0"></div><div class="mutedline"><small>Le total sera calculé par le serveur.</small></div><div class="actions"><button class="primary" data-modal="Enregistrer la vente" '+(!cart.length?'disabled':'')+'>Enregistrer</button></div></section></div>'}
+function clientPage(){return heading('Clients et crédits','Suivez les achats et les montants à récupérer.','<button class="primary" data-modal="Ajouter un client">＋ Ajouter un client</button>')+'<section class="panel"><h2>Clients</h2>'+table(['Nom','Téléphone','Reste dû','Action'],clients.map(c=>[c[0],c[1],'<span class="negative">'+c[2]+'</span>','<button data-modal="Encaisser un paiement">Encaisser</button>']))+'</section>'}
+function reports(){return heading('Rapports','Synthèse des ventes, achats et encaissements.','<button class="primary" data-modal="Exporter un rapport">Exporter</button>')+'<section class="panel"><h2>Ventes par jour</h2>'+chart+'</section><section class="panel" style="margin-top:16px"><h2>Résumé de démonstration</h2>'+table(['Indicateur','Montant'],[['Chiffre d’affaires','12 450 DH'],['Bénéfice sur ventes','3 280 DH'],['Encaissé','9 800 DH']])+'</section>'}
+function settings(){return heading('Paramètres','Préférences de l’application.','<button class="primary" data-modal="Modifier les paramètres">Modifier</button>')+'<section class="panel"><h2>Application</h2>'+table(['Réglage','Valeur'],[['Nom de la salle','Anis Gym Supply'],['Thème','Sombre'],['Seuil de stock bas','10 unités'],['Version','Maquette']])+'</section>'}
+function render(){document.querySelector('#nav').innerHTML=pages.map(([p,k])=>'<button class="'+(p===page?'active':'')+'" data-go="'+p+'" '+(p===page?'aria-current="page"':'')+'>'+icon(k)+p+'</button>').join('');document.querySelector('#view').innerHTML=({'Accueil':home,'Produits':catalog,'Stock':stock,'Vendre':sell,'Clients et crédits':clientPage,'Ventes':()=>heading('Historique des ventes','Consultez les ventes et leurs états.')+'<section class="panel"><div class="toolbar"><input id="saleSearch" placeholder="Rechercher une vente…"></div><div id="salesTable">'+salesTable()+'</div></section>','Rapports':reports,'Paramètres':settings})[page]();if(page==='Produits')drawCatalog()}
+const dialog=document.querySelector('#dialog');
+function modal(title){document.querySelector('#modalTitle').textContent=title;let fields=title.includes('produit')?[['Nom','text'],['Marque','text'],['Prix de vente en DH','number']]:title.includes('client')?[['Nom','text'],['Téléphone','tel']]:title.includes('achat')?[['Produit','text'],['Quantité','number'],['Date d’expiration','date']]:title.includes('perte')?[['Lot','text'],['Quantité','number'],['Motif','text']]:title.includes('paiement')?[['Client','text'],['Montant en DH','number']]:title.includes('paramètres')?[['Nom de la salle','text'],['Adresse du serveur','url']]:[];document.querySelector('#modalFields').innerHTML=fields.map(([n,t])=>'<label class="field">'+n+'<input type="'+t+'" required></label>').join('')+'<p class="sub">Aperçu de la fonction. Aucune donnée ne sera enregistrée.</p>';dialog.showModal()}
+let timer;function toast(s){let t=document.querySelector('#toast');t.textContent=s;t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',3000)}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(d.go){page=d.go;render()}if(d.modal)modal(d.modal);if(d.detail)modal('Fiche produit · '+d.detail);if(d.add!==undefined){cart.push(+d.add);render()}if(d.remove!==undefined){cart.splice(+d.remove,1);render()}});
+document.addEventListener('input',e=>{if(e.target.id==='search')drawCatalog();if(e.target.id==='saleSearch'){let q=e.target.value.toLowerCase();document.querySelector('#salesTable').innerHTML=table(['Vente','Date','Client','Total','État'],sales.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>[...r.slice(0,4),badge(r[4])]))}});
+document.addEventListener('change',e=>{if(e.target.id==='filter')drawCatalog();if(e.target.id==='period'){period=e.target.value;toast('Période sélectionnée · graphique illustratif')}});
+document.querySelector('#cancel').onclick=()=>dialog.close();
+document.querySelector('#modalform').onsubmit=e=>{e.preventDefault();dialog.close();if(page==='Vendre')cart=[];render();toast('Action simulée · aucune donnée enregistrée')};
+document.addEventListener('keydown',e=>{if(e.key==='F2'&&!dialog.open){e.preventDefault();page='Vendre';render()}if(e.ctrlKey&&e.key.toLowerCase()==='f'&&!dialog.open&&['Produits','Ventes'].includes(page)){e.preventDefault();document.querySelector('#search,#saleSearch')?.focus()}});
+
+const baseRender=render,baseDrawCatalog=drawCatalog,baseModal=modal;
+render=()=>{baseRender();localize()};
+drawCatalog=()=>{baseDrawCatalog();localize()};
+modal=title=>{
+ activeModalTitle=title;
+ baseModal(title);
+ pendingPhoto=null;photoTarget=null;
+ if(title.startsWith('Fiche produit · ')||title==='Ajouter un produit'){
+  photoTarget=title.startsWith('Fiche produit · ')?title.slice('Fiche produit · '.length):null;
+  const fields=document.querySelector('#modalFields');
+  const photo=productPhotos.get(photoTarget);
+  fields.insertAdjacentHTML('afterbegin','<div class="field"><strong>Photo du produit</strong><img id="photoPreview" class="photo-preview" alt="" '+(photo?'src="'+photo+'"':'hidden')+'><label class="field">Choisir une photo<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label><small id="photoError" role="alert"></small></div>');
+  document.querySelector('#photoFile').onchange=e=>{
+   const file=e.target.files[0],error=document.querySelector('#photoError'),preview=document.querySelector('#photoPreview');
+   if(pendingPhoto)URL.revokeObjectURL(pendingPhoto);
+   pendingPhoto=null;error.textContent='';
+   if(!file){if(photo){preview.src=photo;preview.hidden=false}else{preview.removeAttribute('src');preview.hidden=true}return}
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){
+    error.textContent=language==='ar'?'اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميغابايت.':'Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.';
+    e.target.value='';if(photo){preview.src=photo;preview.hidden=false}else{preview.removeAttribute('src');preview.hidden=true}return
+   }
+   pendingPhoto=URL.createObjectURL(file);preview.src=pendingPhoto;preview.hidden=false;
+  };
+ }
+ localize();
+};
+const baseSubmit=document.querySelector('#modalform').onsubmit;
+document.querySelector('#modalform').onsubmit=e=>{
+ if(activeModalTitle==='Ajouter un produit'){
+  e.preventDefault();const inputs=[...document.querySelectorAll('#modalFields input:not([type=file])')];const clean=s=>s.trim().replace(/[<>&"']/g,'');const name=clean(inputs[0].value),brand=clean(inputs[1].value),price=Number(inputs[2].value);if(!name||!brand||!Number.isFinite(price)||price<0)return;if(products.some(p=>p[0]===name)){document.querySelector('#photoError').textContent=language==='ar'?'هذا المنتج موجود بالفعل.':'Un produit porte déjà ce nom.';return}products.push([name,brand,price.toLocaleString('fr-FR')+' DH','0','Stock bas',name.slice(0,4).toUpperCase()]);if(pendingPhoto){productPhotos.set(name,pendingPhoto);pendingPhoto=null}dialog.close();render();toast('Action simulée · aucune donnée enregistrée');return
+ }
+ if(photoTarget&&pendingPhoto){
+  const old=productPhotos.get(photoTarget);if(old)URL.revokeObjectURL(old);
+  productPhotos.set(photoTarget,pendingPhoto);pendingPhoto=null;photoTarget=null;
+  dialog.close();render();toast(language==='ar'?'تم تحديث الصورة':'Photo mise à jour');return
+ }
+ baseSubmit(e);
+};
+dialog.addEventListener('close',()=>{if(pendingPhoto)URL.revokeObjectURL(pendingPhoto);pendingPhoto=null;photoTarget=null});
+const baseToast=toast;
+toast=s=>{baseToast(translations[s]&&language==='ar'?translations[s]:s)};
+render();
+applyPreferences();
+</script>
+</body></html>

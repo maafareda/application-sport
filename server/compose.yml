@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Définir POSTGRES_DB}
+      POSTGRES_USER: ${APP_DATABASE_USER:?Définir APP_DATABASE_USER}
+      POSTGRES_PASSWORD: ${APP_DATABASE_PASSWORD:?Définir APP_DATABASE_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    environment:
+      APP_DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?Définir POSTGRES_DB}
+      APP_DATABASE_USER: ${APP_DATABASE_USER:?Définir APP_DATABASE_USER}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:?Définir APP_DATABASE_PASSWORD}
+      APP_IMAGES_DIR: /data/images
+      SERVER_PORT: 8080
+    volumes:
+      - ${APP_IMAGES_DIR:-./images}:/data/images
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  postgres_data:
