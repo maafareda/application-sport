@@ -35,6 +35,19 @@ export class App implements OnInit {
   metricClasses = ['blue','green','purple','amber'];
   dateFrom = ''; dateTo = '';
   todayLabel = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  homeDateText = localStorage.getItem('anis-home-date') || new Date().toLocaleDateString('fr-FR',{timeZone:'Africa/Casablanca'});
+  homeDateError = '';
+  saveHomeDate() {
+    const m=this.homeDateText.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if(!m) { this.homeDateError='Format : jj/mm/aaaa'; return; }
+    const iso=m[3]+'-'+m[2]+'-'+m[1], d=new Date(iso+'T12:00:00Z');
+    if(!Number.isFinite(d.getTime()) || d.toISOString().slice(0,10)!==iso) { this.homeDateError='Date invalide'; return; }
+    localStorage.setItem('anis-home-date',this.homeDateText); this.homeDateError='';
+  }
+  resetHomeDate() {
+    localStorage.removeItem('anis-home-date');
+    this.homeDateText=new Date().toLocaleDateString('fr-FR',{timeZone:'Africa/Casablanca'}); this.homeDateError='';
+  }
   get metrics() {
     const d=this.dashboard;
     return [
