@@ -204,6 +204,7 @@ export class App implements OnInit {
     return {points,line,area:points.length ? line+' L'+points[points.length-1].x+' 145 L50 145 Z' : '',ticks:[0,1,2,3,4].map(i=>({y:145-i*30,value:this.money(Math.round(max*i/4))}))};
   }
   open(kind: string, row: Row = {}) {
+    if (kind === 'Produit' && row['id']) { this.openProductEditor(row); return; }
     this.modal = kind; this.form = {...row}; this.photo = null; this.error = ''; this.method = row['id'] ? 'PUT' : 'POST';
     if (kind === 'Produit') {
       this.endpoint = '/produits' + (row['id'] ? '/' + row['id'] : '');
@@ -231,6 +232,37 @@ export class App implements OnInit {
       this.endpoint = '/parametres'; this.method = 'PUT'; this.fields = [{key:'nom_salle',label:'Nom de la salle'},{key:'seuil_stock_bas',label:'Seuil stock bas',type:'number'},{key:'jours_alerte_rouge',label:'Alerte rouge (jours)',type:'number'},{key:'jours_alerte_orange',label:'Alerte orange (jours)',type:'number'},{key:'theme',label:'Thème',type:'select',options:[{id:'SOMBRE',nom:'Sombre'},{id:'CLAIR',nom:'Clair'}]},{key:'categories_texte',label:'Catégories séparées par des virgules',optional:true}];
       this.form['categories_texte'] = (row['categories'] || []).join(', ');
     } else { this.fields = []; }
+  }
+  productLots: Row[] = []; selectedLot = ''; productEdit: Row = {}; lotEdit: Row = {};
+  async openProductEditor(p: Row) {
+    try {
+      this.productEdit={...p}; this.form={...p}; this.photo=null; this.error='';
+      this.productLots=(await this.api('/stock')).filter((l:Row)=>l['produit_id']===p['id']);
+      this.selectedLot=this.productLots.length ? String(this.productLots[0]['id']) : '';
+      this.selectLot(); this.modal='Modifier produit';
+    } catch(e) { this.error=(e as Error).message; } finally { this.refresh(); }
+  }
+  selectLot() {
+    const l=this.productLots.find(x=>String(x['id'])===this.selectedLot);
+    this.lotEdit=l ? {...l,quantite:l['quantite_restante'],prix:Number(l['prix_achat_unitaire'])/100} : {quantite:0,prix:0,date_achat:this.saleDate,fournisseur:'Non renseigné'};
+  }
+  async saveProductEdit() {
+    if(this.busy) return;
+    try {
+      const p=this.productEdit, l=this.lotEdit;
+      if(!String(this.form['nom']||'').trim()) throw Error('Le nom est obligatoire.');
+      this.busy=true;
+      if(this.selectedLot) {
+        const remaining=Number(l['quantite']), used=Number(l['quantite_achetee'])-Number(l['quantite_restante']);
+        if(!Number.isSafeInteger(remaining)||remaining<0) throw Error('Quantité invalide.');
+        await this.api('/lots/'+l['id'],'PUT',{produit_id:p['id'],quantite:remaining+used,prix_achat_unitaire:this.cents(l['prix']),date_achat:l['date_achat'],date_expiration:l['date_expiration'],fournisseur:l['fournisseur']});
+      } else if(Number(l['quantite'])>0) {
+        await this.api('/lots','POST',{produit_id:p['id'],quantite:Number(l['quantite']),prix_achat_unitaire:this.cents(l['prix']),date_achat:l['date_achat'],date_expiration:l['date_expiration'],fournisseur:l['fournisseur']});
+      }
+      await this.api('/produits/'+p['id'],'PUT',{...p,nom:this.form['nom'],prix_vente_conseille:p['prix_vente_conseille']});
+      if(this.photo) { const fd=new FormData(); fd.append('file',this.photo); await this.api('/produits/'+p['id']+'/photo','POST',fd); }
+      this.modal=''; this.notice='Produit enregistré'; setTimeout(()=>this.notice='',3000); await this.load();
+    } catch(e) { this.error=(e as Error).message; } finally { this.busy=false; this.refresh(); }
   }
   async save() {
     if (this.busy) return;
@@ -269,6 +301,12 @@ export class App implements OnInit {
       if (kind==='clients' && this.saleClient===String(p['id'])) this.saleClient='';
       this.notice='Suppression effectuée'; setTimeout(()=>this.notice='',3000); await this.load();
     } catch(e) { this.error = (e as Error).message; } finally { this.refresh(); }
+  }
+  async purchaseFor(p: Row) {
+    try {
+      this.products=await this.api('/produits');
+      this.open('Achat'); this.form['produit_id']=p['id']; this.form['date_achat']=this.saleDate;
+    } catch(e) { this.error=(e as Error).message; } finally { this.refresh(); }
   }
   get selectedClient() { return this.clients.find(c=>String(c['id'])===String(this.saleClient)); }
   editSaleId = 0; editLines: Row[] = []; editDate = ''; editClient = ''; editDiscount = 0; editProduct = ''; editConfirm = false;
