@@ -116,13 +116,19 @@ function openDatabase(directory) {
   }); }
   function route(method,p,b={}) {
     if(method==='GET' && p==='/produits') return products();
-    if((method==='POST' && p==='/produits') || (method==='PUT' && /^\/produits\/\d+$/.test(p))) {
+    if((method==='POST' && p==='/produits') || (method==='PUT' && /^\/produits\/\d+$/.test(p))) return transaction(()=>{
       const values=[text(b.nom),text(b.marque),text(b.categorie),text(b.format),b.gout||null,num(b.prix_vente_conseille),num(b.seuil_stock_bas)];
       let id=Number(p.split('/')[2]);
       if(method==='POST') id=Number(run('INSERT INTO produit(nom,marque,categorie,format,gout,prix_vente_conseille,seuil_stock_bas) VALUES(?,?,?,?,?,?,?)',...values).lastInsertRowid);
       else run('UPDATE produit SET nom=?,marque=?,categorie=?,format=?,gout=?,prix_vente_conseille=?,seuil_stock_bas=? WHERE id=?',...values,id);
+      if(b.stock_initial) {
+        const l=b.stock_initial, q=num(l.quantite,1), cost=num(l.prix_achat_unitaire);
+        const valid=d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
+        if(!valid(l.date_achat)||!valid(l.date_expiration)||l.date_expiration<=l.date_achat||l.date_expiration<=today()) fail('Dates d’achat ou d’expiration invalides.');
+        run('INSERT INTO lot(produit_id,date_achat,date_expiration,quantite_achetee,quantite_restante,prix_achat_unitaire,fournisseur) VALUES(?,?,?,?,?,?,?)',id,l.date_achat,l.date_expiration,q,q,cost,l.fournisseur||'Non renseigné');
+      }
       return one('SELECT * FROM produit WHERE id=?',id);
-    }
+    });
     let match=p.match(/^\/produits\/(\d+)\/archive$/);
     if(method==='POST'&&match) { run('UPDATE produit SET archive=1 WHERE id=?',Number(match[1])); return {ok:true}; }
     match=p.match(/^\/produits\/(\d+)$/);

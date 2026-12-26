@@ -102,7 +102,7 @@
         </article>
       }
     }
-    @if (section >= 1 && section <= 5 || section === 8) {
+    @if (section === 1 || section === 2 || section === 4 || section === 5 || section === 8) {
       <div class="filters"><input class="search" [(ngModel)]="search" [placeholder]="tr('Rechercher')+'…'">
         @if (section === 5) { <label>{{tr('Du')}} <input type="date" [(ngModel)]="dateFrom"></label><label>{{tr('Au')}} <input type="date" [(ngModel)]="dateTo"></label><button (click)="dateFrom='';dateTo=''">{{arabic ? 'مسح' : 'Effacer les dates'}}</button> }
       </div>
@@ -113,7 +113,7 @@
           @if (p.chemin_image) { <img class="photo" [src]="'/api/produits/'+p.id+'/photo'" [alt]="p.nom"> } @else { <div class="product"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:1}"></ng-container><span>ANISS FITNESS</span></div> }
           <h2>{{p.nom}}</h2><p class="muted">{{p.marque}} · {{p.categorie}}</p>
           <div class="between"><strong class="amount">{{money(p.prix_vente_conseille)}}</strong><span class="badge" [class]="p.stock <= p.seuil_stock_bas ? 'warning' : 'good'">{{p.stock}} {{tr('unités')}}</span></div>
-          <div class="tools"><button (click)="open('Produit',p)">{{tr('Modifier')}}</button><button (click)="remove('produits',p)">{{tr('Supprimer')}}</button></div>
+          <div class="tools"><button (click)="open('Produit',p)">{{tr('Modifier')}}</button><button (click)="purchaseFor(p)">{{tr('Nouvel achat')}}</button><button (click)="remove('produits',p)">{{tr('Supprimer')}}</button></div>
         </article>
       } @empty { <p class="muted">{{tr('Aucune donnée')}}</p> }</div>
     }
@@ -129,9 +129,7 @@
         @for (l of cart; track l.id; let i = $index) { <div class="row"><b>{{l.nom}}</b><input type="number" min="1" [(ngModel)]="l.quantite" (ngModelChange)="updatePreview()"><input type="number" min="0" [(ngModel)]="l.prix_vendu_unitaire" (ngModelChange)="updatePreview()"><button (click)="cart.splice(i,1);updatePreview()">×</button></div> }
         <div class="form-grid">
           <label>{{tr('Client')}}<select [(ngModel)]="saleClient"><option value="">{{tr('Vente comptoir')}}</option>@for (c of clients; track c.id) { <option [value]="c.id">{{c.nom}}</option> }</select></label>
-          <label>{{tr('Remise (DH)')}}<input type="number" min="0" [(ngModel)]="discount" (ngModelChange)="updatePreview()"></label>
           <label>{{tr('Montant donné (DH)')}}<input type="number" min="0" [(ngModel)]="advance" (ngModelChange)="updatePreview()"></label>
-          <label>{{tr('Mode')}}<select [(ngModel)]="mode"><option value="ESPECES">{{tr('Espèces')}}</option><option value="VIREMENT">{{tr('Virement')}}</option></select></label>
         </div>
         <div class="tools">
           <button (click)="open('Client')">{{tr('Ajouter un client')}}</button>
@@ -141,7 +139,7 @@
           }
         </div>
         <label><input type="checkbox" [(ngModel)]="confirmBelowCost" style="display:inline;width:auto"> {{tr('Autoriser une vente sous le prix d’achat')}}</label>
-        <div class="between"><strong>Total {{money(preview['total'])}}</strong><button (click)="advance=(preview['total'] || 0)/100;updatePreview()">{{tr('Tout payé')}}</button></div>
+        <div class="between"><strong>Total {{money(preview['total'])}} · {{arabic ? 'المتبقي' : 'Reste à payer'}} {{money(preview['reste'])}}</strong><button (click)="advance=(preview['total'] || 0)/100;updatePreview()">{{tr('Tout payé')}}</button></div>
         <button class="primary full" [disabled]="!cart.length || busy" (click)="sell()">{{tr('Enregistrer la vente')}}</button>
       </article>
     }
@@ -177,6 +175,21 @@
         <p>#{{form['id']}} · {{money(form['total'])}}</p>
         @for (l of form['lignes'] || []; track l.id) { <p>{{l.produit}} · {{l.quantite}} × {{money(l.prix_vendu_unitaire)}}</p> }
         <div class="actions"><a [href]="'/api/ventes/'+form['id']+'/recu.pdf'" target="_blank">{{tr('Reçu PDF')}}</a><button (click)="cancelSale()">{{tr('Annuler la vente')}}</button><button (click)="modal=''">{{tr('Fermer')}}</button></div>
+      } @else if (modal === 'Modifier produit') {
+        <form (ngSubmit)="saveProductEdit()">
+          <label>{{tr('Nom')}}<input name="nom" [(ngModel)]="form['nom']" required></label>
+          @if (productLots.length > 1) {
+            <label>{{tr('Lot')}}<select name="lot" [(ngModel)]="selectedLot" (ngModelChange)="selectLot()">
+              @for (l of productLots; track l.id) { <option [value]="l.id">#{{l.id}} · {{date(l.date_expiration)}}</option> }
+            </select></label>
+          }
+          <label>{{tr('Quantité')}}<input type="number" name="quantite" min="0" step="1" [(ngModel)]="lotEdit['quantite']" required></label>
+          <label>{{tr('Prix achat (DH)')}}<input type="number" name="prix" min="0" step="0.01" [(ngModel)]="lotEdit['prix']" required></label>
+          <label>{{tr('Expire le')}}<input type="date" name="expiration" [(ngModel)]="lotEdit['date_expiration']" required></label>
+          <label>{{tr('Photo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label>
+          @if (error) { <p class="error">{{error}}</p> }
+          <div class="actions"><button type="button" (click)="modal='';error=''">{{tr('Annuler')}}</button><button class="primary" type="submit" [disabled]="busy">{{tr('Enregistrer')}}</button></div>
+        </form>
       } @else if (modal === 'Modifier vente') {
         <form (ngSubmit)="saveEditedSale()">
           <label>{{tr('Date')}}<input type="date" name="editDate" [(ngModel)]="editDate" required></label>
@@ -200,6 +213,9 @@
       } @else {
         <form (ngSubmit)="save()">
           @for (f of fields; track f.key) {
+            @if (modal === 'Produit' && f.key === 'expiration_initiale') {
+              <label>{{tr('Photo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label>
+            }
             <label>{{tr(f.label)}}
               @if (f.type === 'select') {
                 <select [name]="f.key" [(ngModel)]="form[f.key]" [required]="!f.optional"><option value="">{{tr('Choisir')}}</option>@for (o of f.options || []; track o.id) { <option [ngValue]="o.id">{{tr(o.nom)}}</option> }</select>
@@ -208,7 +224,7 @@
               }
             </label>
           }
-          @if (modal === 'Produit' || modal === 'Paramètres') { <label>{{tr(modal === 'Produit' ? 'Photo' : 'Logo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label> }
+          @if (modal === 'Paramètres') { <label>{{tr('Logo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label> }
           @if (error) { <p class="error">{{error}}</p> }
           <div class="actions"><button type="button" (click)="modal='';error=''">{{tr('Annuler')}}</button><button class="primary" type="submit" [disabled]="busy">{{tr('Enregistrer')}}</button></div>
         </form>

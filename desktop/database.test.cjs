@@ -101,3 +101,18 @@ test('lots par expiration, centimes, pertes et paiements invalides', () => {
     assert.throws(()=>call('POST','/pertes',{lot_id:first.id,quantite:1,motif:'Abîmé',date:'2026-01-01'}));
   } finally { db.db.close(); fs.rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('création du produit avec stock initial et dates', () => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'anis-gym-initial-'));
+  const db=openDatabase(dir), call=(m,p,b)=>db.route(m,p,b);
+  try {
+    const product={nom:'Créatine',marque:'Test',categorie:'Sport',format:'500 g',prix_vente_conseille:15000,seuil_stock_bas:2};
+    const stock_initial={quantite:8,prix_achat_unitaire:10000,date_achat:'2025-01-01',date_expiration:'2099-01-01'};
+    assert.throws(()=>call('POST','/produits',{...product,stock_initial:{...stock_initial,date_expiration:'2024-01-01'}}));
+    assert.equal(call('GET','/produits').length,0);
+    call('POST','/produits',{...product,stock_initial});
+    assert.equal(call('GET','/produits')[0].stock,8);
+    assert.equal(call('GET','/stock')[0].prix_achat_unitaire,10000);
+    assert.equal(call('GET','/stock')[0].date_expiration,'2099-01-01');
+  } finally { db.db.close(); fs.rmSync(dir,{recursive:true,force:true}); }
+});
