@@ -200,6 +200,9 @@
       } @else {
         <form (ngSubmit)="save()">
           @for (f of fields; track f.key) {
+            @if (modal === 'Produit' && f.key === 'expiration_initiale') {
+              <label>{{tr('Photo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label>
+            }
             <label>{{tr(f.label)}}
               @if (f.type === 'select') {
                 <select [name]="f.key" [(ngModel)]="form[f.key]" [required]="!f.optional"><option value="">{{tr('Choisir')}}</option>@for (o of f.options || []; track o.id) { <option [ngValue]="o.id">{{tr(o.nom)}}</option> }</select>
@@ -208,7 +211,7 @@
               }
             </label>
           }
-          @if (modal === 'Produit' || modal === 'Paramètres') { <label>{{tr(modal === 'Produit' ? 'Photo' : 'Logo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label> }
+          @if (modal === 'Paramètres') { <label>{{tr('Logo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label> }
           @if (error) { <p class="error">{{error}}</p> }
           <div class="actions"><button type="button" (click)="modal='';error=''">{{tr('Annuler')}}</button><button class="primary" type="submit" [disabled]="busy">{{tr('Enregistrer')}}</button></div>
         </form>

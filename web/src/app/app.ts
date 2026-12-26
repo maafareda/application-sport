@@ -102,6 +102,9 @@ export class App implements OnInit {
     const words: Record<string,string> = {'Espace de gestion':'مساحة الإدارة','Bonjour Anis':'مرحبا أنيس','Nouvelle vente':'عملية بيع جديدة','Chiffre d’affaires':'رقم المعاملات','Bénéfice':'الربح','Stock disponible':'المخزون المتوفر','Crédits à récupérer':'الديون المتبقية','Évolution des ventes':'تطور المبيعات','À surveiller':'للمتابعة','Ventes récentes':'المبيعات الأخيرة','Rechercher':'بحث','Ajouter un produit':'إضافة منتج','Nouvel achat':'شراء جديد','Ajouter un client':'إضافة زبون','Enregistrer':'حفظ','Annuler':'إلغاء','Fermer':'إغلاق','Réessayer':'إعادة المحاولة','Paramètres':'الإعدادات','Aucune donnée':'لا توجد بيانات','Connexion indisponible':'الاتصال غير متاح','Ajouter au panier':'أضف إلى السلة','Total':'المجموع','Quantité':'الكمية','Prix':'الثمن','Nom':'الاسم','Photo':'صورة','Modifier':'تعديل','Ce mois':'هذا الشهر','Aujourd’hui':'اليوم','Cette année':'هذه السنة'};
     Object.assign(words, {
       'Supprimer':'حذف','Actions':'إجراءات','Modifier vente':'تعديل البيع',
+      'Modifier produit':'تعديل المنتج',
+      'Nom du produit':'اسم المنتج','Date d’expiration':'تاريخ انتهاء الصلاحية',
+      'Quantité initiale':'الكمية الأولية',
       'Propriétaire':'المالك','Gestion de votre activité':'إدارة نشاطك','Voici la situation de votre salle aujourd’hui.':'إليك وضع قاعتك اليوم.',
       'Situation actuelle':'الوضع الحالي','Période choisie':'الفترة المختارة','Encaissé':'المقبوض','Voir':'عرض','Voir les crédits':'عرض الديون','Tout voir':'عرض الكل',
       'Déclarer une perte':'تسجيل خسارة','Archiver':'أرشفة','unités':'وحدات','Panier':'السلة','Client':'الزبون','Vente comptoir':'بيع مباشر',
@@ -128,6 +131,9 @@ export class App implements OnInit {
     });
     const english: Record<string,string> = {
       'Supprimer':'Delete','Actions':'Actions','Modifier vente':'Edit sale',
+      'Modifier produit':'Edit product',
+      'Nom du produit':'Product name','Date d’expiration':'Expiry date',
+      'Quantité initiale':'Initial quantity',
       'Accueil':'Home','Stock':'Inventory','Produits':'Products','Nouvelle vente':'New sale','Clients et crédits':'Customers & credit','Historique des ventes':'Sales history','Alertes d’expiration':'Expiry alerts','Rapports':'Reports','Paramètres':'Settings',
       'Tableau de bord':'Dashboard','Total produits':'Total products','Ventes totales':'Total sales','Bénéfice réalisé':'Realised profit','Gestion de votre activité':'Manage your business','Voici la situation de votre salle aujourd’hui.':'Your business overview today.',
       'Chiffre d’affaires':'Revenue','Bénéfice':'Profit','Valeur du stock':'Inventory value','Références enregistrées':'Products recorded','Période choisie':'Selected period','Sur les ventes':'On sales','Au prix d’achat':'At purchase cost',
@@ -201,9 +207,11 @@ export class App implements OnInit {
     this.modal = kind; this.form = {...row}; this.photo = null; this.error = ''; this.method = row['id'] ? 'PUT' : 'POST';
     if (kind === 'Produit') {
       this.endpoint = '/produits' + (row['id'] ? '/' + row['id'] : '');
-      this.fields = [{key:'nom',label:'Nom'},{key:'marque',label:'Marque'},{key:'categorie',label:'Catégorie'},{key:'format',label:'Format'},{key:'gout',label:'Goût',optional:true},{key:'prix_vente_conseille',label:'Prix conseillé (DH)',type:'money'},{key:'seuil_stock_bas',label:'Seuil de stock bas',type:'number'}];
-      if (!row['id']) this.form['seuil_stock_bas'] = 10;
-      else this.form['prix_vente_conseille'] = Number(row['prix_vente_conseille']) / 100;
+      if (!row['id']) {
+        this.fields=[{key:'nom',label:'Nom du produit'},{key:'prix_initial',label:'Prix achat (DH)',type:'money'},
+          {key:'quantite_initiale',label:'Quantité',type:'number'},
+          {key:'expiration_initiale',label:'Date d’expiration',type:'date'}];
+      }
     } else if (kind === 'Achat') {
       this.endpoint = '/lots' + (row['id'] ? '/' + row['id'] : ''); this.fields = [{key:'produit_id',label:'Produit',type:'select',options:this.products},{key:'quantite',label:'Quantité',type:'number'},{key:'prix_achat_unitaire',label:'Prix achat (DH)',type:'money'},{key:'date_achat',label:'Date achat',type:'date'},{key:'date_expiration',label:'Expire le',type:'date'},{key:'fournisseur',label:'Fournisseur'}];
       if (row['id']) { this.form['quantite']=row['quantite_achetee']; this.form['prix_achat_unitaire']=Number(row['prix_achat_unitaire'])/100; }
@@ -232,6 +240,12 @@ export class App implements OnInit {
         const v = this.form[f.key];
         if (v === undefined || v === null || v === '') { if (f.optional) continue; throw Error(f.label + ' est obligatoire.'); }
         body[f.key] = f.type === 'money' ? this.cents(v) : f.type === 'number' ? Number(v) : f.type === 'select' && !isNaN(Number(v)) ? Number(v) : v;
+      }
+      if (this.modal === 'Produit' && !this.form['id']) {
+        body['stock_initial']={quantite:body['quantite_initiale'],prix_achat_unitaire:body['prix_initial'],date_achat:this.saleDate,date_expiration:body['expiration_initiale']};
+        body['marque']='Non renseignée'; body['categorie']='Autres'; body['format']='Standard';
+        body['prix_vente_conseille']=0; body['seuil_stock_bas']=10;
+        for (const key of ['quantite_initiale','prix_initial','expiration_initiale']) delete body[key];
       }
       if (this.modal === 'Paiement') body['identifiant_unique'] = this.form['identifiant_unique'];
       if (this.modal === 'Annulation') { body['identifiant_unique'] = this.form['identifiant_unique']; body['mode'] = 'ESPECES'; }
