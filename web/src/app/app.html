@@ -102,7 +102,7 @@
         </article>
       }
     }
-    @if (section >= 1 && section <= 5 || section === 8) {
+    @if (section === 1 || section === 2 || section === 4 || section === 5 || section === 8) {
       <div class="filters"><input class="search" [(ngModel)]="search" [placeholder]="tr('Rechercher')+'…'">
         @if (section === 5) { <label>{{tr('Du')}} <input type="date" [(ngModel)]="dateFrom"></label><label>{{tr('Au')}} <input type="date" [(ngModel)]="dateTo"></label><button (click)="dateFrom='';dateTo=''">{{arabic ? 'مسح' : 'Effacer les dates'}}</button> }
       </div>
@@ -129,9 +129,7 @@
         @for (l of cart; track l.id; let i = $index) { <div class="row"><b>{{l.nom}}</b><input type="number" min="1" [(ngModel)]="l.quantite" (ngModelChange)="updatePreview()"><input type="number" min="0" [(ngModel)]="l.prix_vendu_unitaire" (ngModelChange)="updatePreview()"><button (click)="cart.splice(i,1);updatePreview()">×</button></div> }
         <div class="form-grid">
           <label>{{tr('Client')}}<select [(ngModel)]="saleClient"><option value="">{{tr('Vente comptoir')}}</option>@for (c of clients; track c.id) { <option [value]="c.id">{{c.nom}}</option> }</select></label>
-          <label>{{tr('Remise (DH)')}}<input type="number" min="0" [(ngModel)]="discount" (ngModelChange)="updatePreview()"></label>
           <label>{{tr('Montant donné (DH)')}}<input type="number" min="0" [(ngModel)]="advance" (ngModelChange)="updatePreview()"></label>
-          <label>{{tr('Mode')}}<select [(ngModel)]="mode"><option value="ESPECES">{{tr('Espèces')}}</option><option value="VIREMENT">{{tr('Virement')}}</option></select></label>
         </div>
         <div class="tools">
           <button (click)="open('Client')">{{tr('Ajouter un client')}}</button>
@@ -141,7 +139,7 @@
           }
         </div>
         <label><input type="checkbox" [(ngModel)]="confirmBelowCost" style="display:inline;width:auto"> {{tr('Autoriser une vente sous le prix d’achat')}}</label>
-        <div class="between"><strong>Total {{money(preview['total'])}}</strong><button (click)="advance=(preview['total'] || 0)/100;updatePreview()">{{tr('Tout payé')}}</button></div>
+        <div class="between"><strong>Total {{money(preview['total'])}} · {{arabic ? 'المتبقي' : 'Reste à payer'}} {{money(preview['reste'])}}</strong><button (click)="advance=(preview['total'] || 0)/100;updatePreview()">{{tr('Tout payé')}}</button></div>
         <button class="primary full" [disabled]="!cart.length || busy" (click)="sell()">{{tr('Enregistrer la vente')}}</button>
       </article>
     }
