@@ -42,6 +42,13 @@
     </div>
     @if (loading) { <p class="muted">{{arabic ? 'جار التحميل…' : 'Chargement…'}}</p> }
     @if (section === 0 || section === 6) {
+      @if (section === 0) {
+        <article class="panel">
+          <label>{{arabic ? 'تاريخ اليوم' : 'Date du jour'}} <input type="text" placeholder="jj/mm/aaaa" [(ngModel)]="homeDateText"></label>
+          <div class="tools"><button (click)="saveHomeDate()">{{tr('Enregistrer')}}</button><button (click)="resetHomeDate()">{{arabic ? 'التاريخ الحالي' : 'Date automatique'}}</button></div>
+          @if (homeDateError) { <p class="error">{{homeDateError}}</p> }
+        </article>
+      }
       <div class="period"><select [(ngModel)]="period" (ngModelChange)="load()">
         <option value="jour">{{tr('Aujourd’hui')}}</option><option value="mois">{{tr('Ce mois')}}</option><option value="annee">{{tr('Cette année')}}</option>
       </select>
@@ -147,6 +154,7 @@
       <article class="panel table-scroll"><table>
         <thead><tr>
           @if (section === 2 || section === 8) { <th>{{tr('Produit')}}</th><th>{{tr('Quantité')}}</th><th>{{tr('Expire le')}}</th><th>{{tr('État')}}</th> }
+          @if (section === 2) { <th>{{tr('Photo')}}</th><th>{{tr('Marque')}}</th><th>{{tr('Prix achat (DH)')}}</th><th>{{tr('Date achat')}}</th> }
           @if (section === 2) { <th>{{tr('Actions')}}</th> }
           @if (section === 4) { <th>{{tr('Client')}}</th><th>{{tr('Téléphone')}}</th><th>{{arabic ? 'المبلغ المتبقي' : 'Reste dû'}}</th><th>{{arabic ? 'إجراءات' : 'Actions'}}</th> }
           @if (section === 5) { <th>{{tr('Date')}}</th><th>{{tr('Client')}}</th><th>{{tr('Produit')}}</th><th>{{tr('Quantité')}}</th><th>{{tr('Total')}}</th><th>{{tr('Bénéfice')}}</th><th>{{tr('État')}}</th><th>{{tr('Actions')}}</th> }
@@ -154,6 +162,7 @@
         @for (r of (section === 8 ? alertRows : section === 5 ? datedSales : filtered); track r.id) {
           <tr>
             @if (section === 2 || section === 8) { <td><b>{{r.produit}}</b></td><td>{{r.quantite_restante}}</td><td>{{date(r.date_expiration)}}</td><td><span class="badge" [class]="alertClass(r.date_expiration)">{{daysLeft(r.date_expiration)}} {{arabic ? 'يوم' : 'jours'}}</span></td> }
+            @if (section === 2) { <td>@if (r.chemin_image) { <img class="thumb" [src]="'/api/produits/'+r.produit_id+'/photo'" [alt]="r.produit"> } @else { — }</td><td>{{r.marque}}</td><td>{{money(r.prix_achat_unitaire)}}</td><td>{{date(r.date_achat)}}</td> }
             @if (section === 2) { <td><div class="tools"><button (click)="open('Achat',r)">{{tr('Modifier')}}</button><button (click)="remove('lots',r)">{{tr('Supprimer')}}</button></div></td> }
             @if (section === 4) { <td><b>{{r.nom}}</b></td><td>{{r.telephone || '—'}}</td><td>{{money(r.reste_du)}}</td><td><div class="tools"><button (click)="open('Client',r)">{{tr('Modifier')}}</button><button [disabled]="!r.reste_du" (click)="open('Paiement',r)">{{tr('Encaisser')}}</button><button (click)="remove('clients',r)">{{tr('Supprimer')}}</button></div></td> }
             @if (section === 5) { <td>{{date(r.date_vente)}}</td><td>{{r.client || tr('Comptoir')}}</td><td>{{r.produits}}</td><td>{{r.quantite}}</td><td class="amount">{{money(r.total)}}</td><td>{{r.statut === 'ANNULEE' ? '—' : money(r.total-r.cout)}}</td><td><span class="badge" [class]="statusClass(r.statut)">{{tr(r.statut)}}</span></td><td><div class="tools"><button (click)="detail(r)">{{tr('Détails')}}</button>@if (r.statut !== 'ANNULEE') { <button (click)="editSale(r)">{{tr('Modifier')}}</button><button (click)="open('Annulation',r)">{{tr('Annuler la vente')}}</button> }</div></td> }
