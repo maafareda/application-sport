@@ -34,6 +34,7 @@ function openDatabase(directory) {
     const days=Math.ceil((new Date(l.date_expiration+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000), s=settings();
     return {...l,etat:days<=0?'EXPIRE':days<s.jours_alerte_rouge?'MOINS_30':days<s.jours_alerte_orange?'MOINS_60':'NORMAL'};
   });
+  // Refunds reduce the amount collected for a sale.
   const paid = id => one(`SELECT coalesce(sum(CASE WHEN type='ENCAISSEMENT' THEN montant ELSE -montant END),0) n FROM paiement WHERE vente_id=?`,id).n;
   const sales = () => all(`SELECT v.*,c.nom client,
     coalesce((SELECT sum(quantite*prix_achat_unitaire) FROM ligne_vente WHERE vente_id=v.id),0) cout,
@@ -55,11 +56,13 @@ function openDatabase(directory) {
     if(!['ESPECES','VIREMENT'].includes(mode)) fail('Mode de paiement invalide.');
     run('INSERT INTO paiement(identifiant_unique,vente_id,date_paiement,montant,mode,type) VALUES(?,?,?,?,?,?)',uid,id,now(),amount,mode,type);
   };
+  // Monetary values are stored in centimes to keep totals and balances exact.
   const preview = b => {
     const total=(b.lignes||[]).reduce((n,l)=>n+num(l.quantite,1)*num(l.prix_vendu_unitaire),0)-num(b.remise||0);
     if(total<0) fail('Remise supérieure au total.');
     const advance=num(b.montant_paye||0); return {total,reste:Math.max(0,total-advance),monnaie:Math.max(0,advance-total)};
   };
+  // Consume batches in expiration order and retain each batch's purchase cost.
   function allocate(id,b,total) {
     let cost=0;
     for(const line of b.lignes) {
@@ -95,6 +98,8 @@ function openDatabase(directory) {
     if(advance) payment(id,advance,b.mode,'ENCAISSEMENT',text(b.identifiant_paiement));
     return detail(id);
   }); }
+  // Restore the original stock before allocating the corrected sale.
+  // The transaction rolls back if the replacement cannot be completed.
   function editSale(id,b) { return transaction(()=>{
     const v=detail(id);
     if(v.statut==='ANNULEE') fail('Vente annulée non modifiable.');
@@ -121,6 +126,7 @@ function openDatabase(directory) {
       let id=Number(p.split('/')[2]);
       if(method==='POST') id=Number(run('INSERT INTO produit(nom,marque,categorie,format,gout,prix_vente_conseille,seuil_stock_bas) VALUES(?,?,?,?,?,?,?)',...values).lastInsertRowid);
       else run('UPDATE produit SET nom=?,marque=?,categorie=?,format=?,gout=?,prix_vente_conseille=?,seuil_stock_bas=? WHERE id=?',...values,id);
+      // Create the initial batch together with the product.
       if(b.stock_initial) {
         const l=b.stock_initial, q=num(l.quantite,1), cost=num(l.prix_achat_unitaire);
         const valid=d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
