@@ -119,7 +119,7 @@
         <article class="card product-card">
           @if (p.chemin_image) { <img class="photo" [src]="'/api/produits/'+p.id+'/photo'" [alt]="p.nom"> } @else { <div class="product"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:1}"></ng-container><span>ANISS FITNESS</span></div> }
           <h2>{{p.nom}}</h2><p class="muted">{{p.marque}} · {{p.categorie}}</p>
-          <div class="between"><strong class="amount">{{money(p.prix_vente_conseille)}}</strong><span class="badge" [class]="p.stock <= p.seuil_stock_bas ? 'warning' : 'good'">{{p.stock}} {{tr('unités')}}</span></div>
+          <div class="between"><strong class="amount">{{p.prix_vente_conseille > 0 ? money(p.prix_vente_conseille) : tr('Prix de vente non renseigné')}}</strong><span class="badge" [class]="p.stock <= p.seuil_stock_bas ? 'warning' : 'good'">{{p.stock}} {{tr('unités')}}</span></div>
           <div class="tools"><button (click)="open('Produit',p)">{{tr('Modifier')}}</button><button (click)="purchaseFor(p)">{{tr('Nouvel achat')}}</button><button (click)="remove('produits',p)">{{tr('Supprimer')}}</button></div>
         </article>
       } @empty { <p class="muted">{{tr('Aucune donnée')}}</p> }</div>
