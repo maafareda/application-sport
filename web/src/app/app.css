@@ -155,3 +155,41 @@ th{color:var(--gold)}td,th{border:1px solid #29394a;text-align:center}
 @media(max-width:1250px){.shell{grid-template-columns:235px minmax(0,1fr)}.logo-frame{height:270px}nav button{font-size:14px;min-height:44px}.header-tools{position:static;max-width:none}.header-tools small{display:none}header{flex-wrap:wrap;gap:8px}.brand-title div:not(.crown){font-size:clamp(32px,4vw,52px)}.grid{grid-template-columns:1.15fr 1fr}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric .value{font-size:clamp(17px,2vw,28px)}}
 @media(max-width:900px){.shell{grid-template-columns:190px minmax(0,1fr)}.logo-frame{height:215px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.sale-entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.shell{display:block;padding:5px}aside{min-height:0;padding:8px}.logo-frame,.side-tagline{display:none}nav{display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;min-height:40px;gap:5px}nav button .ico{width:19px;height:19px}main{padding:0 6px 20px}header{min-height:0;padding:10px 0}.brand-title .crown{font-size:20px}.brand-title small{letter-spacing:3px}.metric{min-height:95px}.metric-top>span:first-child{font-size:12px}.metric-icon .ico{width:24px;height:24px}.panel{padding:10px}.summary-body{grid-template-columns:50px 1fr}.growth-arrow{font-size:40px}}
+.sale-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 220px;
+  padding: 4px;
+}
+.sale-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--action-border);
+  border-radius: 9px;
+  background: var(--action-bg);
+  color: var(--action-color);
+  font-size: 0.83rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: filter .15s ease, transform .15s ease;
+}
+.sale-actions button:hover { filter: brightness(1.16); transform: translateY(-1px); }
+.sale-actions button:focus-visible { outline: 2px solid #f5c64a; outline-offset: 2px; }
+.sale-actions svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sale-actions .action-detail { --action-bg: #173248; --action-border: #335e79; --action-color: #a4d8ff; }
+.sale-actions .action-edit { --action-bg: #362c16; --action-border: #715827; --action-color: #ffd466; }
+.sale-actions .action-cancel { --action-bg: #35251a; --action-border: #795032; --action-color: #ffbc86; }
+.sale-actions .action-delete { --action-bg: #381e27; --action-border: #783d4b; --action-color: #ff9cac; }

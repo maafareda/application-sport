@@ -19,6 +19,7 @@ function openDatabase(directory) {
     INSERT OR IGNORE INTO parametres VALUES(1,'Anis Gym Supply',10,30,60,'SOMBRE','["Protéines","Créatine","Autres"]',NULL);
     CREATE TABLE IF NOT EXISTS image(nom TEXT PRIMARY KEY,type TEXT,contenu BLOB);`);
   if(!db.prepare('PRAGMA table_info(client)').all().some(c=>c.name==='archive')) db.exec('ALTER TABLE client ADD COLUMN archive INTEGER NOT NULL DEFAULT 0');
+  if(!db.prepare('PRAGMA table_info(vente)').all().some(c=>c.name==='archive')) db.exec('ALTER TABLE vente ADD COLUMN archive INTEGER NOT NULL DEFAULT 0');
   const all = (sql,...args) => db.prepare(sql).all(...args);
   const one = (sql,...args) => db.prepare(sql).get(...args);
   const run = (sql,...args) => db.prepare(sql).run(...args);
@@ -40,7 +41,7 @@ function openDatabase(directory) {
     coalesce((SELECT sum(quantite*prix_achat_unitaire) FROM ligne_vente WHERE vente_id=v.id),0) cout,
     coalesce((SELECT sum(quantite) FROM ligne_vente WHERE vente_id=v.id),0) quantite,
     (SELECT group_concat(DISTINCT p.nom) FROM ligne_vente lv JOIN lot l ON l.id=lv.lot_id JOIN produit p ON p.id=l.produit_id WHERE lv.vente_id=v.id) produits
-    FROM vente v LEFT JOIN client c ON c.id=v.client_id ORDER BY date_vente DESC,v.id DESC`);
+    FROM vente v LEFT JOIN client c ON c.id=v.client_id WHERE v.archive=0 ORDER BY date_vente DESC,v.id DESC`);
   const detail = id => {
     const v=one('SELECT v.*,c.nom client FROM vente v LEFT JOIN client c ON c.id=v.client_id WHERE v.id=?',id);
     if(!v) fail('Vente introuvable.');
@@ -202,6 +203,11 @@ function openDatabase(directory) {
     if(method==='POST'&&p==='/ventes') return sell(b);
     if(method==='POST'&&p==='/ventes/apercu') return preview(b);
     match=p.match(/^\/ventes\/(\d+)$/); if(method==='GET'&&match) return detail(Number(match[1]));
+    if(method==='DELETE'&&match) {
+      const v=detail(Number(match[1]));
+      if(v.statut!=='ANNULEE') fail('Annulez la vente avant de la retirer de l’historique.');
+      run('UPDATE vente SET archive=1 WHERE id=?',v.id); return {ok:true};
+    }
     if(method==='PUT'&&match) return editSale(Number(match[1]),b);
     match=p.match(/^\/ventes\/(\d+)\/annulation$/);
     if(method==='POST'&&match) return transaction(()=>{

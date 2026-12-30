@@ -58,6 +58,8 @@ export class App implements OnInit {
     ];
   }
   section = 0;
+  showStockDetails = false;
+  deleteAfterCancellation = false;
   light = false; arabic = true; language: 'fr'|'ar'|'en' = 'ar'; loading = false; offline = false; localMode = false; logoAvailable = false; error = ''; notice = '';
   data: Row[] = []; dashboard: Row = {}; monthlyDashboard: Row = {}; products: Row[] = []; clients: Row[] = [];
   search = ''; period = 'mois'; modal = ''; fields: Field[] = []; form: Row = {};
@@ -114,6 +116,7 @@ export class App implements OnInit {
   tr(s: string) {
     const words: Record<string,string> = {'Espace de gestion':'مساحة الإدارة','Bonjour Anis':'مرحبا أنيس','Nouvelle vente':'عملية بيع جديدة','Chiffre d’affaires':'رقم المعاملات','Bénéfice':'الربح','Stock disponible':'المخزون المتوفر','Crédits à récupérer':'الديون المتبقية','Évolution des ventes':'تطور المبيعات','À surveiller':'للمتابعة','Ventes récentes':'المبيعات الأخيرة','Rechercher':'بحث','Ajouter un produit':'إضافة منتج','Nouvel achat':'شراء جديد','Ajouter un client':'إضافة زبون','Enregistrer':'حفظ','Annuler':'إلغاء','Fermer':'إغلاق','Réessayer':'إعادة المحاولة','Paramètres':'الإعدادات','Aucune donnée':'لا توجد بيانات','Connexion indisponible':'الاتصال غير متاح','Ajouter au panier':'أضف إلى السلة','Total':'المجموع','Quantité':'الكمية','Prix':'الثمن','Nom':'الاسم','Photo':'صورة','Modifier':'تعديل','Ce mois':'هذا الشهر','Aujourd’hui':'اليوم','Cette année':'هذه السنة'};
     Object.assign(words, {
+      'Prix de vente estimé (DH)':'ثمن البيع التقديري (درهم)','Voir les détails':'عرض التفاصيل','Masquer les détails':'إخفاء التفاصيل','Prix de vente non renseigné':'ثمن البيع غير محدد',
       'Supprimer':'حذف','Actions':'إجراءات','Modifier vente':'تعديل البيع',
       'Modifier produit':'تعديل المنتج',
       'Nom du produit':'اسم المنتج','Date d’expiration':'تاريخ انتهاء الصلاحية',
@@ -143,6 +146,7 @@ export class App implements OnInit {
       'Expiré':'منتهي الصلاحية','Abîmé':'تالف','Comptoir':'بيع مباشر'
     });
     const english: Record<string,string> = {
+      'Prix de vente estimé (DH)':'Estimated selling price (DH)','Voir les détails':'View details','Masquer les détails':'Hide details','Prix de vente non renseigné':'Selling price not set',
       'Supprimer':'Delete','Actions':'Actions','Modifier vente':'Edit sale',
       'Modifier produit':'Edit product',
       'Nom du produit':'Product name','Date d’expiration':'Expiry date',
@@ -176,7 +180,7 @@ export class App implements OnInit {
     if (!response.ok) { const e = await response.json().catch(() => ({})); throw Error(e.message || 'Erreur du serveur (' + response.status + ')'); }
     return response.json();
   }
-  go(i: number) { this.section = i; this.search = ''; this.error = ''; this.load(); }
+  go(i: number) { this.section = i; this.showStockDetails=false; this.search = ''; this.error = ''; this.load(); }
   async load() {
     const g = ++this.generation; this.loading = true; this.error = '';
     const paths = ['/accueil?debut=0001-01-01&fin=9999-12-31','/produits','/stock','/produits','/clients','/ventes','/rapports'+this.range(),'/parametres','/stock'];
@@ -217,12 +221,14 @@ export class App implements OnInit {
     return {points,line,area:points.length ? line+' L'+points[points.length-1].x+' 145 L50 145 Z' : '',ticks:[0,1,2,3,4].map(i=>({y:145-i*30,value:this.money(Math.round(max*i/4))}))};
   }
   open(kind: string, row: Row = {}) {
+    this.deleteAfterCancellation=false;
     if (kind === 'Produit' && row['id']) { this.openProductEditor(row); return; }
     this.modal = kind; this.form = {...row}; this.photo = null; this.error = ''; this.method = row['id'] ? 'PUT' : 'POST';
     if (kind === 'Produit') {
       this.endpoint = '/produits' + (row['id'] ? '/' + row['id'] : '');
       if (!row['id']) {
-        this.fields=[{key:'nom',label:'Nom du produit'},{key:'prix_initial',label:'Prix achat (DH)',type:'money'},
+        this.fields=[{key:'nom',label:'Nom du produit'},{key:'marque',label:'Marque'},{key:'prix_initial',label:'Prix achat (DH)',type:'money'},
+          {key:'prix_vente_conseille',label:'Prix de vente estimé (DH)',type:'money'},
           {key:'quantite_initiale',label:'Quantité',type:'number'},
           {key:'expiration_initiale',label:'Date d’expiration',type:'date'}];
       }
@@ -249,7 +255,7 @@ export class App implements OnInit {
   productLots: Row[] = []; selectedLot = ''; productEdit: Row = {}; lotEdit: Row = {};
   async openProductEditor(p: Row) {
     try {
-      this.productEdit={...p}; this.form={...p}; this.photo=null; this.error='';
+      this.productEdit={...p}; this.form={...p,prix_vente_conseille:Number(p['prix_vente_conseille'])/100}; this.photo=null; this.error='';
       this.productLots=(await this.api('/stock')).filter((l:Row)=>l['produit_id']===p['id']);
       this.selectedLot=this.productLots.length ? String(this.productLots[0]['id']) : '';
       this.selectLot(); this.modal='Modifier produit';
@@ -272,7 +278,7 @@ export class App implements OnInit {
       } else if(Number(l['quantite'])>0) {
         await this.api('/lots','POST',{produit_id:p['id'],quantite:Number(l['quantite']),prix_achat_unitaire:this.cents(l['prix']),date_achat:l['date_achat'],date_expiration:l['date_expiration'],fournisseur:l['fournisseur']});
       }
-      await this.api('/produits/'+p['id'],'PUT',{...p,nom:this.form['nom'],prix_vente_conseille:p['prix_vente_conseille']});
+      await this.api('/produits/'+p['id'],'PUT',{...p,nom:this.form['nom'],marque:this.form['marque'],prix_vente_conseille:this.cents(this.form['prix_vente_conseille'])});
       if(this.photo) { const fd=new FormData(); fd.append('file',this.photo); await this.api('/produits/'+p['id']+'/photo','POST',fd); }
       this.modal=''; this.notice='Produit enregistré'; setTimeout(()=>this.notice='',3000); await this.load();
     } catch(e) { this.error=(e as Error).message; } finally { this.busy=false; this.refresh(); }
@@ -288,8 +294,7 @@ export class App implements OnInit {
       }
       if (this.modal === 'Produit' && !this.form['id']) {
         body['stock_initial']={quantite:body['quantite_initiale'],prix_achat_unitaire:body['prix_initial'],date_achat:this.saleDate,date_expiration:body['expiration_initiale']};
-        body['marque']='Non renseignée'; body['categorie']='Autres'; body['format']='Standard';
-        body['prix_vente_conseille']=0; body['seuil_stock_bas']=10;
+        body['categorie']='Autres'; body['format']='Standard'; body['seuil_stock_bas']=10;
         for (const key of ['quantite_initiale','prix_initial','expiration_initiale']) delete body[key];
       }
       if (this.modal === 'Paiement') body['identifiant_unique'] = this.form['identifiant_unique'];
@@ -300,6 +305,11 @@ export class App implements OnInit {
       }
       this.busy = true;
       const result = await this.api(this.endpoint,this.method,body);
+      if(this.modal==='Annulation' && this.deleteAfterCancellation) {
+        const saleId=this.endpoint.split('/')[2];
+        await this.api('/ventes/'+saleId,'DELETE');
+        this.deleteAfterCancellation=false;
+      }
       if (this.modal === 'Client' && this.section === 3) this.saleClient=String(result.id);
       if (this.photo && this.modal === 'Produit') { const fd = new FormData(); fd.append('file',this.photo); await this.api('/produits/'+result.id+'/photo','POST',fd); }
       if (this.photo && this.modal === 'Paramètres') { const fd = new FormData(); fd.append('file',this.photo); await this.api('/parametres/logo','POST',fd); this.logoAvailable = true; this.logoVersion=Date.now(); }
@@ -388,6 +398,15 @@ export class App implements OnInit {
   }
   async cancelSale() {
     this.open('Annulation',this.form);
+  }
+  async deleteSale(s: Row) {
+    if(s['statut']==='ANNULEE') {
+      if(!confirm('Retirer cette vente annulée de l’historique ?')) return;
+      try { await this.api('/ventes/'+s['id'],'DELETE'); await this.load(); }
+      catch(e) { this.error=(e as Error).message; } finally { this.refresh(); }
+    } else {
+      this.open('Annulation',s); this.deleteAfterCancellation=true;
+    }
   }
   async exportSales() {
     try {

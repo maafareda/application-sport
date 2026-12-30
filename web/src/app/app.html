@@ -119,7 +119,7 @@
         <article class="card product-card">
           @if (p.chemin_image) { <img class="photo" [src]="'/api/produits/'+p.id+'/photo'" [alt]="p.nom"> } @else { <div class="product"><ng-container [ngTemplateOutlet]="glyph" [ngTemplateOutletContext]="{$implicit:1}"></ng-container><span>ANISS FITNESS</span></div> }
           <h2>{{p.nom}}</h2><p class="muted">{{p.marque}} · {{p.categorie}}</p>
-          <div class="between"><strong class="amount">{{money(p.prix_vente_conseille)}}</strong><span class="badge" [class]="p.stock <= p.seuil_stock_bas ? 'warning' : 'good'">{{p.stock}} {{tr('unités')}}</span></div>
+          <div class="between"><strong class="amount">{{p.prix_vente_conseille > 0 ? money(p.prix_vente_conseille) : tr('Prix de vente non renseigné')}}</strong><span class="badge" [class]="p.stock <= p.seuil_stock_bas ? 'warning' : 'good'">{{p.stock}} {{tr('unités')}}</span></div>
           <div class="tools"><button (click)="open('Produit',p)">{{tr('Modifier')}}</button><button (click)="purchaseFor(p)">{{tr('Nouvel achat')}}</button><button (click)="remove('produits',p)">{{tr('Supprimer')}}</button></div>
         </article>
       } @empty { <p class="muted">{{tr('Aucune donnée')}}</p> }</div>
@@ -151,6 +151,10 @@
       </article>
     }
     @if (section === 2 || section === 4 || section === 5 || section === 8) {
+      @if (section === 2) {
+        <div class="tools"><button (click)="showStockDetails=!showStockDetails" [attr.aria-expanded]="showStockDetails">{{tr(showStockDetails ? 'Masquer les détails' : 'Voir les détails')}}</button></div>
+      }
+      @if (section !== 2 || showStockDetails) {
       <article class="panel table-scroll"><table>
         <thead><tr>
           @if (section === 2 || section === 8) { <th>{{tr('Produit')}}</th><th>{{tr('Quantité')}}</th><th>{{tr('Expire le')}}</th><th>{{tr('État')}}</th> }
@@ -165,11 +169,21 @@
             @if (section === 2) { <td>@if (r.chemin_image) { <img class="thumb" [src]="'/api/produits/'+r.produit_id+'/photo'" [alt]="r.produit"> } @else { — }</td><td>{{r.marque}}</td><td>{{money(r.prix_achat_unitaire)}}</td><td>{{date(r.date_achat)}}</td> }
             @if (section === 2) { <td><div class="tools"><button (click)="open('Achat',r)">{{tr('Modifier')}}</button><button (click)="remove('lots',r)">{{tr('Supprimer')}}</button></div></td> }
             @if (section === 4) { <td><b>{{r.nom}}</b></td><td>{{r.telephone || '—'}}</td><td>{{money(r.reste_du)}}</td><td><div class="tools"><button (click)="open('Client',r)">{{tr('Modifier')}}</button><button [disabled]="!r.reste_du" (click)="open('Paiement',r)">{{tr('Encaisser')}}</button><button (click)="remove('clients',r)">{{tr('Supprimer')}}</button></div></td> }
-            @if (section === 5) { <td>{{date(r.date_vente)}}</td><td>{{r.client || tr('Comptoir')}}</td><td>{{r.produits}}</td><td>{{r.quantite}}</td><td class="amount">{{money(r.total)}}</td><td>{{r.statut === 'ANNULEE' ? '—' : money(r.total-r.cout)}}</td><td><span class="badge" [class]="statusClass(r.statut)">{{tr(r.statut)}}</span></td><td><div class="tools"><button (click)="detail(r)">{{tr('Détails')}}</button>@if (r.statut !== 'ANNULEE') { <button (click)="editSale(r)">{{tr('Modifier')}}</button><button (click)="open('Annulation',r)">{{tr('Annuler la vente')}}</button> }</div></td> }
+            @if (section === 5) { <td>{{date(r.date_vente)}}</td><td>{{r.client || tr('Comptoir')}}</td><td>{{r.produits}}</td><td>{{r.quantite}}</td><td class="amount">{{money(r.total)}}</td><td>{{r.statut === 'ANNULEE' ? '—' : money(r.total-r.cout)}}</td><td><span class="badge" [class]="statusClass(r.statut)">{{tr(r.statut)}}</span></td><td>
+              <div class="sale-actions">
+                <button class="action-detail" (click)="detail(r)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{tr('Détails')}}</button>
+                @if (r.statut !== 'ANNULEE') {
+                  <button class="action-edit" (click)="editSale(r)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 12-12-3-3L5 16z M14 7l3 3"/></svg>{{tr('Modifier')}}</button>
+                  <button class="action-cancel" (click)="open('Annulation',r)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>{{tr('Annuler la vente')}}</button>
+                }
+                <button class="action-delete" (click)="deleteSale(r)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7"/></svg>{{tr('Supprimer')}}</button>
+              </div>
+            </td> }
           </tr>
         } @empty { <tr><td colspan="5" class="muted">{{tr('Aucune donnée')}}</td></tr> }
         </tbody></table>
       </article>
+      }
     }
     @if (section === 7) {
       <article class="panel settings"><h2>{{tr('Paramètres de la salle')}}</h2><p class="muted">{{dashboard['nom_salle']}}</p><button (click)="open('Paramètres',dashboard)">{{tr('Modifier')}}</button>
@@ -179,7 +193,7 @@
     @if (notice) { <div class="toast" role="status">{{notice}}</div> }
   </main>
   @if (modal) {
-    <div class="overlay"><section class="dialog" role="dialog" aria-modal="true"><h2>{{tr(modal)}}</h2>
+    <div class="overlay"><section class="dialog" role="dialog" aria-modal="true"><h2>{{tr(deleteAfterCancellation && modal === 'Annulation' ? 'Supprimer' : modal)}}</h2>
       @if (modal === 'Détail vente') {
         <p>#{{form['id']}} · {{money(form['total'])}}</p>
         @for (l of form['lignes'] || []; track l.id) { <p>{{l.produit}} · {{l.quantite}} × {{money(l.prix_vendu_unitaire)}}</p> }
@@ -187,6 +201,8 @@
       } @else if (modal === 'Modifier produit') {
         <form (ngSubmit)="saveProductEdit()">
           <label>{{tr('Nom')}}<input name="nom" [(ngModel)]="form['nom']" required></label>
+          <label>{{tr('Marque')}}<input name="marque" [(ngModel)]="form['marque']" required></label>
+          <label>{{tr('Prix de vente estimé (DH)')}}<input type="number" name="prixVente" min="0" step="0.01" [(ngModel)]="form['prix_vente_conseille']" required></label>
           @if (productLots.length > 1) {
             <label>{{tr('Lot')}}<select name="lot" [(ngModel)]="selectedLot" (ngModelChange)="selectLot()">
               @for (l of productLots; track l.id) { <option [value]="l.id">#{{l.id}} · {{date(l.date_expiration)}}</option> }
@@ -221,6 +237,7 @@
         </form>
       } @else {
         <form (ngSubmit)="save()">
+          @if (modal === 'Annulation' && deleteAfterCancellation) { <p>La vente sera annulée, les unités remises en stock et le paiement enregistré comme remboursé. Indiquez le motif.</p> }
           @for (f of fields; track f.key) {
             @if (modal === 'Produit' && f.key === 'expiration_initiale') {
               <label>{{tr('Photo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label>
