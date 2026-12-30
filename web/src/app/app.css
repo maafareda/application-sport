@@ -189,3 +189,7 @@ th{color:var(--gold)}td,th{border:1px solid #29394a;text-align:center}
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.sale-actions .action-detail { --action-bg: #173248; --action-border: #335e79; --action-color: #a4d8ff; }
+.sale-actions .action-edit { --action-bg: #362c16; --action-border: #715827; --action-color: #ffd466; }
+.sale-actions .action-cancel { --action-bg: #35251a; --action-border: #795032; --action-color: #ffbc86; }
+.sale-actions .action-delete { --action-bg: #381e27; --action-border: #783d4b; --action-color: #ff9cac; }
