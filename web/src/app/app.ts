@@ -222,7 +222,8 @@ export class App implements OnInit {
     if (kind === 'Produit') {
       this.endpoint = '/produits' + (row['id'] ? '/' + row['id'] : '');
       if (!row['id']) {
-        this.fields=[{key:'nom',label:'Nom du produit'},{key:'prix_initial',label:'Prix achat (DH)',type:'money'},
+        this.fields=[{key:'nom',label:'Nom du produit'},{key:'marque',label:'Marque'},{key:'prix_initial',label:'Prix achat (DH)',type:'money'},
+          {key:'prix_vente_conseille',label:'Prix de vente estimé (DH)',type:'money'},
           {key:'quantite_initiale',label:'Quantité',type:'number'},
           {key:'expiration_initiale',label:'Date d’expiration',type:'date'}];
       }
@@ -249,7 +250,7 @@ export class App implements OnInit {
   productLots: Row[] = []; selectedLot = ''; productEdit: Row = {}; lotEdit: Row = {};
   async openProductEditor(p: Row) {
     try {
-      this.productEdit={...p}; this.form={...p}; this.photo=null; this.error='';
+      this.productEdit={...p}; this.form={...p,prix_vente_conseille:Number(p['prix_vente_conseille'])/100}; this.photo=null; this.error='';
       this.productLots=(await this.api('/stock')).filter((l:Row)=>l['produit_id']===p['id']);
       this.selectedLot=this.productLots.length ? String(this.productLots[0]['id']) : '';
       this.selectLot(); this.modal='Modifier produit';
@@ -272,7 +273,7 @@ export class App implements OnInit {
       } else if(Number(l['quantite'])>0) {
         await this.api('/lots','POST',{produit_id:p['id'],quantite:Number(l['quantite']),prix_achat_unitaire:this.cents(l['prix']),date_achat:l['date_achat'],date_expiration:l['date_expiration'],fournisseur:l['fournisseur']});
       }
-      await this.api('/produits/'+p['id'],'PUT',{...p,nom:this.form['nom'],prix_vente_conseille:p['prix_vente_conseille']});
+      await this.api('/produits/'+p['id'],'PUT',{...p,nom:this.form['nom'],marque:this.form['marque'],prix_vente_conseille:this.cents(this.form['prix_vente_conseille'])});
       if(this.photo) { const fd=new FormData(); fd.append('file',this.photo); await this.api('/produits/'+p['id']+'/photo','POST',fd); }
       this.modal=''; this.notice='Produit enregistré'; setTimeout(()=>this.notice='',3000); await this.load();
     } catch(e) { this.error=(e as Error).message; } finally { this.busy=false; this.refresh(); }
@@ -288,8 +289,7 @@ export class App implements OnInit {
       }
       if (this.modal === 'Produit' && !this.form['id']) {
         body['stock_initial']={quantite:body['quantite_initiale'],prix_achat_unitaire:body['prix_initial'],date_achat:this.saleDate,date_expiration:body['expiration_initiale']};
-        body['marque']='Non renseignée'; body['categorie']='Autres'; body['format']='Standard';
-        body['prix_vente_conseille']=0; body['seuil_stock_bas']=10;
+        body['categorie']='Autres'; body['format']='Standard'; body['seuil_stock_bas']=10;
         for (const key of ['quantite_initiale','prix_initial','expiration_initiale']) delete body[key];
       }
       if (this.modal === 'Paiement') body['identifiant_unique'] = this.form['identifiant_unique'];
