@@ -58,6 +58,7 @@ export class App implements OnInit {
     ];
   }
   section = 0;
+  showStockDetails = false;
   light = false; arabic = true; language: 'fr'|'ar'|'en' = 'ar'; loading = false; offline = false; localMode = false; logoAvailable = false; error = ''; notice = '';
   data: Row[] = []; dashboard: Row = {}; monthlyDashboard: Row = {}; products: Row[] = []; clients: Row[] = [];
   search = ''; period = 'mois'; modal = ''; fields: Field[] = []; form: Row = {};
@@ -114,6 +115,7 @@ export class App implements OnInit {
   tr(s: string) {
     const words: Record<string,string> = {'Espace de gestion':'مساحة الإدارة','Bonjour Anis':'مرحبا أنيس','Nouvelle vente':'عملية بيع جديدة','Chiffre d’affaires':'رقم المعاملات','Bénéfice':'الربح','Stock disponible':'المخزون المتوفر','Crédits à récupérer':'الديون المتبقية','Évolution des ventes':'تطور المبيعات','À surveiller':'للمتابعة','Ventes récentes':'المبيعات الأخيرة','Rechercher':'بحث','Ajouter un produit':'إضافة منتج','Nouvel achat':'شراء جديد','Ajouter un client':'إضافة زبون','Enregistrer':'حفظ','Annuler':'إلغاء','Fermer':'إغلاق','Réessayer':'إعادة المحاولة','Paramètres':'الإعدادات','Aucune donnée':'لا توجد بيانات','Connexion indisponible':'الاتصال غير متاح','Ajouter au panier':'أضف إلى السلة','Total':'المجموع','Quantité':'الكمية','Prix':'الثمن','Nom':'الاسم','Photo':'صورة','Modifier':'تعديل','Ce mois':'هذا الشهر','Aujourd’hui':'اليوم','Cette année':'هذه السنة'};
     Object.assign(words, {
+      'Prix de vente estimé (DH)':'ثمن البيع التقديري (درهم)','Voir les détails':'عرض التفاصيل','Masquer les détails':'إخفاء التفاصيل','Prix de vente non renseigné':'ثمن البيع غير محدد',
       'Supprimer':'حذف','Actions':'إجراءات','Modifier vente':'تعديل البيع',
       'Modifier produit':'تعديل المنتج',
       'Nom du produit':'اسم المنتج','Date d’expiration':'تاريخ انتهاء الصلاحية',
@@ -143,6 +145,7 @@ export class App implements OnInit {
       'Expiré':'منتهي الصلاحية','Abîmé':'تالف','Comptoir':'بيع مباشر'
     });
     const english: Record<string,string> = {
+      'Prix de vente estimé (DH)':'Estimated selling price (DH)','Voir les détails':'View details','Masquer les détails':'Hide details','Prix de vente non renseigné':'Selling price not set',
       'Supprimer':'Delete','Actions':'Actions','Modifier vente':'Edit sale',
       'Modifier produit':'Edit product',
       'Nom du produit':'Product name','Date d’expiration':'Expiry date',
@@ -176,7 +179,7 @@ export class App implements OnInit {
     if (!response.ok) { const e = await response.json().catch(() => ({})); throw Error(e.message || 'Erreur du serveur (' + response.status + ')'); }
     return response.json();
   }
-  go(i: number) { this.section = i; this.search = ''; this.error = ''; this.load(); }
+  go(i: number) { this.section = i; this.showStockDetails=false; this.search = ''; this.error = ''; this.load(); }
   async load() {
     const g = ++this.generation; this.loading = true; this.error = '';
     const paths = ['/accueil?debut=0001-01-01&fin=9999-12-31','/produits','/stock','/produits','/clients','/ventes','/rapports'+this.range(),'/parametres','/stock'];

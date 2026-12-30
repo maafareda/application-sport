@@ -151,6 +151,10 @@
       </article>
     }
     @if (section === 2 || section === 4 || section === 5 || section === 8) {
+      @if (section === 2) {
+        <div class="tools"><button (click)="showStockDetails=!showStockDetails" [attr.aria-expanded]="showStockDetails">{{tr(showStockDetails ? 'Masquer les détails' : 'Voir les détails')}}</button></div>
+      }
+      @if (section !== 2 || showStockDetails) {
       <article class="panel table-scroll"><table>
         <thead><tr>
           @if (section === 2 || section === 8) { <th>{{tr('Produit')}}</th><th>{{tr('Quantité')}}</th><th>{{tr('Expire le')}}</th><th>{{tr('État')}}</th> }
@@ -170,6 +174,7 @@
         } @empty { <tr><td colspan="5" class="muted">{{tr('Aucune donnée')}}</td></tr> }
         </tbody></table>
       </article>
+      }
     }
     @if (section === 7) {
       <article class="panel settings"><h2>{{tr('Paramètres de la salle')}}</h2><p class="muted">{{dashboard['nom_salle']}}</p><button (click)="open('Paramètres',dashboard)">{{tr('Modifier')}}</button>
