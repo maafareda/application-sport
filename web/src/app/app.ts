@@ -59,6 +59,7 @@ export class App implements OnInit {
   }
   section = 0;
   showStockDetails = false;
+  deleteAfterCancellation = false;
   light = false; arabic = true; language: 'fr'|'ar'|'en' = 'ar'; loading = false; offline = false; localMode = false; logoAvailable = false; error = ''; notice = '';
   data: Row[] = []; dashboard: Row = {}; monthlyDashboard: Row = {}; products: Row[] = []; clients: Row[] = [];
   search = ''; period = 'mois'; modal = ''; fields: Field[] = []; form: Row = {};
@@ -220,6 +221,7 @@ export class App implements OnInit {
     return {points,line,area:points.length ? line+' L'+points[points.length-1].x+' 145 L50 145 Z' : '',ticks:[0,1,2,3,4].map(i=>({y:145-i*30,value:this.money(Math.round(max*i/4))}))};
   }
   open(kind: string, row: Row = {}) {
+    this.deleteAfterCancellation=false;
     if (kind === 'Produit' && row['id']) { this.openProductEditor(row); return; }
     this.modal = kind; this.form = {...row}; this.photo = null; this.error = ''; this.method = row['id'] ? 'PUT' : 'POST';
     if (kind === 'Produit') {
@@ -303,6 +305,11 @@ export class App implements OnInit {
       }
       this.busy = true;
       const result = await this.api(this.endpoint,this.method,body);
+      if(this.modal==='Annulation' && this.deleteAfterCancellation) {
+        const saleId=this.endpoint.split('/')[2];
+        await this.api('/ventes/'+saleId,'DELETE');
+        this.deleteAfterCancellation=false;
+      }
       if (this.modal === 'Client' && this.section === 3) this.saleClient=String(result.id);
       if (this.photo && this.modal === 'Produit') { const fd = new FormData(); fd.append('file',this.photo); await this.api('/produits/'+result.id+'/photo','POST',fd); }
       if (this.photo && this.modal === 'Paramètres') { const fd = new FormData(); fd.append('file',this.photo); await this.api('/parametres/logo','POST',fd); this.logoAvailable = true; this.logoVersion=Date.now(); }
@@ -391,6 +398,15 @@ export class App implements OnInit {
   }
   async cancelSale() {
     this.open('Annulation',this.form);
+  }
+  async deleteSale(s: Row) {
+    if(s['statut']==='ANNULEE') {
+      if(!confirm('Retirer cette vente annulée de l’historique ?')) return;
+      try { await this.api('/ventes/'+s['id'],'DELETE'); await this.load(); }
+      catch(e) { this.error=(e as Error).message; } finally { this.refresh(); }
+    } else {
+      this.open('Annulation',s); this.deleteAfterCancellation=true;
+    }
   }
   async exportSales() {
     try {

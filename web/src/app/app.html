@@ -184,7 +184,7 @@
     @if (notice) { <div class="toast" role="status">{{notice}}</div> }
   </main>
   @if (modal) {
-    <div class="overlay"><section class="dialog" role="dialog" aria-modal="true"><h2>{{tr(modal)}}</h2>
+    <div class="overlay"><section class="dialog" role="dialog" aria-modal="true"><h2>{{tr(deleteAfterCancellation && modal === 'Annulation' ? 'Supprimer' : modal)}}</h2>
       @if (modal === 'Détail vente') {
         <p>#{{form['id']}} · {{money(form['total'])}}</p>
         @for (l of form['lignes'] || []; track l.id) { <p>{{l.produit}} · {{l.quantite}} × {{money(l.prix_vendu_unitaire)}}</p> }
@@ -228,6 +228,7 @@
         </form>
       } @else {
         <form (ngSubmit)="save()">
+          @if (modal === 'Annulation' && deleteAfterCancellation) { <p>La vente sera annulée, les unités remises en stock et le paiement enregistré comme remboursé. Indiquez le motif.</p> }
           @for (f of fields; track f.key) {
             @if (modal === 'Produit' && f.key === 'expiration_initiale') {
               <label>{{tr('Photo')}}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="photo = $any($event.target).files[0] || null"></label>
