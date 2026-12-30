@@ -203,6 +203,11 @@ function openDatabase(directory) {
     if(method==='POST'&&p==='/ventes') return sell(b);
     if(method==='POST'&&p==='/ventes/apercu') return preview(b);
     match=p.match(/^\/ventes\/(\d+)$/); if(method==='GET'&&match) return detail(Number(match[1]));
+    if(method==='DELETE'&&match) {
+      const v=detail(Number(match[1]));
+      if(v.statut!=='ANNULEE') fail('Annulez la vente avant de la retirer de l’historique.');
+      run('UPDATE vente SET archive=1 WHERE id=?',v.id); return {ok:true};
+    }
     if(method==='PUT'&&match) return editSale(Number(match[1]),b);
     match=p.match(/^\/ventes\/(\d+)\/annulation$/);
     if(method==='POST'&&match) return transaction(()=>{

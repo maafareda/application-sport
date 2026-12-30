@@ -53,6 +53,7 @@ test('calculs de vente, modification, annulation et suppression du stock', () =>
     assert.throws(()=>call('PUT','/ventes/'+v.id,{...edit,lignes:[{produit_id:p.id,quantite:6,prix_vendu_unitaire:15000}]}));
     assert.equal(call('GET','/produits')[0].stock,2);
     assert.equal(call('GET','/ventes/'+v.id).total,44500);
+    assert.throws(()=>call('DELETE','/ventes/'+v.id));
     assert.throws(()=>call('DELETE','/clients/'+c.id));
     assert.throws(()=>call('DELETE','/lots/'+l.id));
     call('POST','/clients/'+c.id+'/paiements',{identifiant_unique:'pay-2',montant:34500,mode:'VIREMENT'});
