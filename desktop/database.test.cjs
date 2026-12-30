@@ -75,6 +75,9 @@ test('calculs de vente, modification, annulation et suppression du stock', () =>
     assert.equal(call('GET','/clients').length,1);
     db.db.close(); db=openDatabase(dir);
     assert.equal(call('GET','/ventes')[0].statut,'ANNULEE');
+    call('DELETE','/ventes/'+v.id);
+    assert.equal(call('GET','/ventes').length,0);
+    assert.equal(call('GET','/ventes/'+v.id).statut,'ANNULEE');
     call('DELETE','/produits/'+p.id);
     assert.equal(call('GET','/produits').length,0);
     assert.equal(call('GET','/ventes/'+v.id).total,44500);
